@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JokerBank — пародийный банк</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/cards.css"><link rel="stylesheet" href="css/modals.css">
+</head><body>
+<header class="top"><a class="logo" href="./">Joker<span>Bank</span></a><div id="rates" class="rates"></div><div id="user"></div></header>
+<main>
+  <section id="guest" class="hero" hidden>
+    <h1>Деньги, которых нет. Банк, который есть.</h1>
+    <p>Платёжный центр вымышленного интернета: карты, переводы и оплата на сайтах-соседях. Войдите через Discord — первая карта бесплатно.</p>
+    <button class="btn" id="login">Войти через Discord</button>
+  </section>
+  <section id="cabinet" hidden>
+    <div class="level" id="level">Уровень карты: <b>Basic</b></div>
+    <div class="grid">
+      <section><h2>Ваша карта</h2><div id="card-panel"></div></section>
+      <section><h2>Последние транзакции</h2><ul id="recent" class="tx"></ul><button class="link" id="btn-history">Вся история карты</button></section>
+    </div>
+  </section>
+</main>
+
+<dialog id="m-create"><form id="f-create">
+  <h2>Создание карты</h2><p class="note" id="create-price"></p>
+  <label>Название карты<input name="name" maxlength="32" required></label>
+  <label>Валюта<select name="currency"><option value="USD">$ — USD</option><option value="EUR">€ — EUR</option><option value="UAH">₴ — UAH</option><option value="RUB">₽ — RUB</option><option value="KZR">◈ — Козырь (KZR)</option></select></label>
+  <label>Компания<select name="brand"><option>VISA</option><option>Mastercard</option><option>GabeN</option><option>GladoonEZA</option></select></label>
+  <label>PIN-код (4 цифры, придумайте новый)<input name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required autocomplete="off"></label>
+  <label>Цвет</label><div class="colors"><label><input type="radio" name="color" value="black" checked>Чёрный</label><label><input type="radio" name="color" value="white">Белый</label><label><input type="radio" name="color" value="pink">Розовый</label></div>
+  <label>Имя обладателя<input name="holder" maxlength="32" required></label>
+  <div id="pay-block" hidden><label>PIN текущей карты (для оплаты)<input name="pay_pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off"></label></div>
+  <p class="note">Баланс 0, срок действия 10 лет. Не используйте PIN от настоящих карт.</p>
+  <div class="modal-actions"><button type="button" class="btn alt" data-close>Отмена</button><button class="btn">Создать</button></div>
+</form></dialog>
+
+<dialog id="m-transfer"><form id="f-transfer">
+  <h2>Перевод</h2><p class="note" id="tr-from"></p>
+  <label>Номер карты получателя<input name="to" inputmode="numeric" required></label>
+  <label>Сумма<input name="amount" type="number" step="0.01" min="0.01" required></label>
+  <label>Комментарий<input name="desc" maxlength="80"></label>
+  <label>PIN карты<input name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required autocomplete="off"></label>
+  <p class="note">Одна валюта — комиссия 0%. Разные — 4% с суммы списания, остаток по текущему курсу.</p>
+  <div class="modal-actions"><button type="button" class="btn alt" data-close>Отмена</button><button class="btn">Перевести</button></div>
+</form></dialog>
+
+<dialog id="m-receipt"><h2>Чек</h2><div id="receipt-body"></div><div class="modal-actions"><button class="btn alt" data-close>Закрыть</button></div></dialog>
+<dialog id="m-history"><h2>История карты</h2><div class="scroll"><ul id="history" class="tx"></ul></div><div class="modal-actions"><button class="btn alt" data-close>Закрыть</button></div></dialog>
+
+<footer>JokerBank — вымышленный пародийный банк для развлекательного проекта. Здесь нет реальных денег, настоящих банковских реквизитов и фишинга. Не вводите данные реальных карт и PIN.</footer>
+<script type="module">import {boot} from './js/ui.js'; boot();</script>
+</body></html>

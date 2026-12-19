@@ -1,0 +1,27 @@
+:root{--ink:#150a24;--ink2:#22123a;--line:#3d2760;--paper:#f7f3ff;--dim:#b3a6cc;--pink:#ff2e88;--lemon:#ffe14d;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,.logo{font-family:Unbounded,system-ui,sans-serif;font-weight:700;margin:0}
+h2{font-size:1.05rem;margin-bottom:14px}
+main{flex:1;width:min(1080px,100%);margin:0 auto;padding:24px 16px}
+.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
+.logo{color:var(--paper);text-decoration:none;font-size:1.2rem}.logo span{color:var(--pink)}
+.rates{flex:1;display:flex;gap:14px;flex-wrap:wrap;color:var(--dim);font-size:.85rem}
+.rates b{color:var(--lemon);font-weight:600}
+.me{display:flex;align-items:center;gap:10px}.me img{width:30px;height:30px;border-radius:50%}
+.btn{background:var(--pink);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 .95rem inherit;font-family:inherit;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid var(--line);color:var(--paper)}
+.btn.lemon{background:var(--lemon);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--lemon);cursor:pointer;font:inherit;padding:8px 0;text-decoration:underline}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+label{display:block;font-size:.85rem;color:var(--dim);margin:12px 0 4px}
+input,select,textarea{width:100%;background:var(--ink);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.hero{padding:48px 0}.hero h1{font-size:clamp(1.8rem,5vw,3rem);max-width:16ch;line-height:1.15}
+.hero p{max-width:50ch;color:var(--dim);margin:16px 0 24px}
+.empty{color:var(--dim)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--lemon);color:var(--ink);padding:10px 18px;border-radius:10px;font-weight:600;z-index:99}
+.toast.bad{background:var(--bad)}
+footer{border-top:1px solid var(--line);padding:18px 20px;color:var(--dim);font-size:.85rem;text-align:center}

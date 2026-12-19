@@ -1,0 +1,24 @@
+import { sb, fmt } from './supabase.js';
+import { $, openModal, closeModal, toast, errText, refresh } from './ui.js';
+import { selected } from './cards.js';
+import { openReceipt } from './receipts.js';
+
+export function initTransfer() {
+  document.addEventListener('click', e => {
+    if (e.target.id !== 'btn-transfer') return;
+    const c = selected(); if (!c) return;
+    $('#f-transfer').reset();
+    $('#tr-from').textContent = `С карты «${c.name}», доступно ${fmt(c.balance, c.currency)}`;
+    openModal('m-transfer');
+  });
+  $('#f-transfer').onsubmit = async e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target)), c = selected();
+    const { data, error } = await sb.rpc('transfer_between_cards', {
+      p_from: c.id, p_to_number: v.to, p_amount: Number(v.amount), p_pin: v.pin, p_description: v.desc || null });
+    if (error || !data?.ok) return toast(errText(error || data.error), true);
+    closeModal('m-transfer');
+    await refresh(true);
+    openReceipt(data.receipt_id);
+  };
+}
