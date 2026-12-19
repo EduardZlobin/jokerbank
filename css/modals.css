@@ -1,10 +1,115 @@
-dialog{background:var(--ink2);color:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(480px,94vw)}
-dialog::backdrop{background:rgba(10,4,20,.75)}
-dialog h2{margin-bottom:6px}
-.colors{display:flex;gap:14px}.colors label{display:flex;gap:6px;align-items:center;margin:0;color:var(--paper)}
-.colors input{width:auto}
-.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
-.note{font-size:.85rem;color:var(--dim)}
-dl.receipt{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0}
-dl.receipt dt{color:var(--dim)}dl.receipt dd{margin:0;word-break:break-word}
-.scroll{max-height:60vh;overflow:auto}
+/* =========================================================
+   JokerBank — modals.css
+   ========================================================= */
+
+dialog {
+  width: min(500px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  background-color: #12121a;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  color: var(--paper);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+dialog[open] {
+  animation: dialogIn 0.28s ease both;
+}
+@keyframes dialogIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+dialog::backdrop {
+  background: rgba(6, 6, 10, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+dialog h2 { margin-bottom: 8px; }
+
+.colors {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.colors label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--paper);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.colors input {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.note {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+dl.receipt {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  margin: 14px 0;
+}
+dl.receipt dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+dl.receipt dd {
+  margin: 0;
+  word-break: break-word;
+  font-weight: 600;
+}
+
+.scroll {
+  max-height: 60vh;
+  overflow: auto;
+  padding-right: 4px;
+}
+.scroll::-webkit-scrollbar { width: 8px; }
+.scroll::-webkit-scrollbar-track { background: transparent; }
+.scroll::-webkit-scrollbar-thumb {
+  background: rgba(125, 249, 255, 0.22);
+  border-radius: 4px;
+}
+
+/* ---------- страница подтверждения оплаты ---------- */
+#pay {
+  margin-top: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+#pay p { margin: 0 0 12px; }
+#pay b { color: var(--paper); }
+#pay .note { margin-bottom: 12px; }
+#pay .modal-actions { margin-top: 18px; }
+#pay a { color: var(--lemon); }
+#msg {
+  color: var(--bad);
+  font-size: 0.9rem;
+  margin-top: 12px;
+  min-height: 1.2em;
+}
