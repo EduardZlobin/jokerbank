@@ -17,10 +17,34 @@ const spaced = n => n.replace(/(\d{4})(?=\d)/g, '$1 ');
 const exp = d => { const x = new Date(d); return String(x.getMonth() + 1).padStart(2, '0') + '/' + String(x.getFullYear()).slice(2); };
 
 export function cardHTML(c) {
-  return `<div class="bank-card c-${esc(c.color)}">
-    <div class="row"><strong>${esc(c.name)}</strong><span>${esc(c.brand)}</span></div>
-    <div><div class="bal">${esc(fmt(c.balance, c.currency))}</div><div class="num">${spaced(esc(c.number))}</div></div>
-    <div class="row"><span>${esc(c.holder_name)}</span><small>до ${exp(c.expires_at)} · ${esc(c.currency)}</small></div></div>`;
+  const fx = (c.effects || []).map(e => 'fx-' + e).join(' ');
+  const stickers = (c.stickers || []).map(s => {
+    const style = `left:${s.x}%;top:${s.y}%;transform:translate(-50%,-50%) rotate(${s.rot || 0}deg) scale(${s.scale || 1})`;
+    const inner = s.image && (s.image.startsWith('/') || s.image.startsWith('http'))
+      ? `<img src="${esc(s.image)}" alt="">`
+      : esc(s.image || '⭐');
+    return `<div class="sticker" style="${style}">${inner}</div>`;
+  }).join('');
+
+  const lvl = (c.level || 'Basic').toLowerCase();
+  return `<div class="bank-card c-${esc(c.color)} ${fx}">
+    <div class="row card-head">
+      <div class="card-head-left">
+        <strong>${esc(c.name)}</strong>
+        <span class="brand">${esc(c.brand)}</span>
+      </div>
+      <span class="card-level level-${esc(lvl)}">${esc(c.level || 'Basic')}</span>
+    </div>
+    <div class="card-mid">
+      <div class="bal">${esc(fmt(c.balance, c.currency))}</div>
+      <div class="num">${spaced(esc(c.number))}</div>
+    </div>
+    <div class="row card-foot">
+      <span>${esc(c.holder_name)}</span>
+      <small>до ${exp(c.expires_at)} · ${esc(c.currency)}</small>
+    </div>
+    ${stickers ? `<div class="stickers-layer">${stickers}</div>` : ''}
+  </div>`;
 }
 
 export function renderCardPanel() {
