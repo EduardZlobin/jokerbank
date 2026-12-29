@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Магазин — JokerBank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/modals.css"><link rel="stylesheet" href="css/shop.css">
+</head><body>
+<header class="top">
+  <a class="logo" href="./">Joker<span>Bank</span></a>
+  <div id="rates" class="rates"></div>
+  <div id="user"></div>
+</header>
+
+<main>
+  <section id="shop-guest" hidden class="hero">
+    <h1>Магазин JokerBank</h1>
+    <p>Войдите через Discord, чтобы покупать цвета, наклейки, эффекты и Platinum.</p>
+    <button class="btn" id="login">Войти через Discord</button>
+  </section>
+
+  <section id="shop-app" hidden>
+    <div class="shop-head">
+      <h2>Магазин</h2>
+      <a href="./" class="btn alt">← В кабинет</a>
+    </div>
+
+    <div class="shop-card-select" id="shop-card-select"></div>
+
+    <section class="shop-section" id="sec-color">
+      <h3>Цвет карты</h3>
+      <p class="note">Любой новый цвет — 250$. Кликните по цвету, чтобы купить.</p>
+      <div class="color-shop" id="color-shop"></div>
+    </section>
+
+    <section class="shop-section" id="sec-number">
+      <h3>Номер карты</h3>
+      <p class="note" id="number-note"></p>
+      <div class="number-edit" id="number-edit"></div>
+    </section>
+
+    <section class="shop-section" id="sec-stickers">
+      <h3>Наклейки</h3>
+      <p class="note" id="sticker-note"></p>
+      <div class="sticker-shop" id="sticker-shop"></div>
+      <div class="sticker-preview" id="sticker-preview"></div>
+    </section>
+
+    <section class="shop-section" id="sec-platinum">
+      <h3>Platinum</h3>
+      <div id="platinum-panel"></div>
+    </section>
+
+    <section class="shop-section" id="sec-effects" hidden>
+      <h3>Эффекты для Platinum</h3>
+      <div class="effects-shop" id="effects-shop"></div>
+    </section>
+
+    <section class="shop-section" id="sec-cashback" hidden>
+      <h3>Кешбек</h3>
+      <div id="cashback-panel"></div>
+    </section>
+  </section>
+</main>
+
+<footer>JokerBank — вымышленный пародийный банк. Здесь нет реальных денег. Не вводите данные реальных карт и PIN.</footer>
+
+<dialog id="m-confirm"><form id="f-confirm">
+  <h2 id="confirm-title">Подтвердить</h2>
+  <p class="note" id="confirm-text"></p>
+  <div class="modal-actions">
+    <button type="button" class="btn alt" data-close>Отмена</button>
+    <button class="btn" id="confirm-ok">Подтвердить</button>
+  </div>
+</form></dialog>
+
+<dialog id="m-digit"><form id="f-digit">
+  <h2>Замена цифры</h2>
+  <p class="note" id="digit-info"></p>
+  <label>Новая цифра (0–9)
+    <input name="digit" inputmode="numeric" maxlength="1" pattern="\d" required autocomplete="off" style="font-size:22px;text-align:center;letter-spacing:.4em">
+  </label>
+  <div class="modal-actions">
+    <button type="button" class="btn alt" data-close>Отмена</button>
+    <button class="btn">Заменить</button>
+  </div>
+</form></dialog>
+
+<script type="module">import {initShop} from './js/shop.js'; initShop();</script>
+</body></html>
