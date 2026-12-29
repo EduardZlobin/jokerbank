@@ -277,3 +277,83 @@
   .bank-card .num { font-size: 0.9rem; letter-spacing: 0.08em; }
   .bank-card > .row:first-child strong { font-size: 0.95rem; }
 }
+
+/* ===== Новые цвета ===== */
+.c-purple { background-color: #6a3fff; color: #fff; border: 1px solid rgba(255,255,255,.2); }
+.c-purple::before { background: radial-gradient(circle at 20% 0%, rgba(255,255,255,.35), transparent 50%); }
+
+.c-silver { background-color: #b9bcc4; color: #14161e; border: 1px solid rgba(0,0,0,.12); }
+.c-silver::after { background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,.08)); }
+
+.c-green { background-color: #17a35c; color: #eafff1; border: 1px solid rgba(255,255,255,.18); }
+.c-yellow { background-color: #f7c948; color: #241a00; border: 1px solid rgba(0,0,0,.08); }
+
+/* ===== Наклейки на карте ===== */
+.bank-card .stickers-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.bank-card .sticker {
+  position: absolute;
+  width: 44px; height: 44px;
+  object-fit: contain;
+  font-size: 32px;
+  line-height: 1;
+  display: grid; place-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.45));
+  user-select: none;
+}
+
+/* ===== Эффекты (классы на .bank-card) ===== */
+.fx-shimmer::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 30%,
+    rgba(255,255,255,.55) 45%, rgba(125,249,255,.45) 50%,
+    rgba(179,123,255,.55) 55%, transparent 70%);
+  background-size: 250% 250%;
+  background-position: 0% 0%;
+  animation: fxShimmer 4.5s ease-in-out infinite;
+  mix-blend-mode: overlay;
+  pointer-events: none; z-index: 3; border-radius: inherit;
+}
+@keyframes fxShimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.fx-frost::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,.28) 0 3px, transparent 4px),
+    radial-gradient(circle at 80% 30%, rgba(255,255,255,.22) 0 4px, transparent 5px),
+    radial-gradient(circle at 30% 80%, rgba(255,255,255,.20) 0 3px, transparent 4px),
+    radial-gradient(circle at 65% 70%, rgba(255,255,255,.24) 0 5px, transparent 6px),
+    radial-gradient(circle at 90% 85%, rgba(255,255,255,.18) 0 3px, transparent 4px),
+    radial-gradient(ellipse at top, rgba(200,235,255,.28), transparent 60%),
+    radial-gradient(ellipse at bottom, rgba(200,235,255,.22), transparent 60%);
+  animation: fxFrost 6s ease-in-out infinite alternate;
+}
+@keyframes fxFrost {
+  0%   { opacity: .55; }
+  100% { opacity: .95; }
+}
+
+.fx-neon {
+  box-shadow: 0 0 0 2px rgba(125,249,255,.7),
+              0 0 24px rgba(125,249,255,.45),
+              0 0 60px rgba(179,123,255,.25),
+              inset 0 0 18px rgba(125,249,255,.15) !important;
+}
+.fx-neon::before {
+  content: ""; position: absolute; inset: 3px; border-radius: inherit;
+  border: 1px solid rgba(255,255,255,.35);
+  pointer-events: none; z-index: 4;
+}
+
+/* ===== Платиновый бейдж уровня ===== */
+.card-level.level-platinum {
+  background: linear-gradient(90deg, rgba(125,249,255,.35), rgba(179,123,255,.35));
+  border-color: rgba(255,255,255,.35);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(125,249,255,.35);
+}

@@ -1,0 +1,187 @@
+.shop-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 22px; flex-wrap: wrap;
+}
+.shop-head h2 {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-size: 1.5rem;
+}
+
+.shop-card-select { margin-bottom: 26px; }
+
+.shop-section {
+  background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.shop-section h3 {
+  margin: 0 0 10px; font-size: 1.1rem;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ---- цвета ---- */
+.color-shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px; margin-top: 12px;
+}
+.color-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 12px; border-radius: 14px; cursor: pointer;
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--glass-border);
+  color: var(--paper); font: inherit;
+  transition: all .2s ease;
+}
+.color-tile:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 22px rgba(125,249,255,.15);
+}
+.color-tile.active { border-color: var(--accent); cursor: default; opacity: .75; }
+.color-tile .swatch {
+  width: 56px; height: 36px; border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 4px 10px rgba(0,0,0,.4);
+}
+.color-tile .color-label { font-size: .85rem; font-weight: 600; }
+.color-tile .color-price { font-size: .78rem; color: var(--muted); }
+
+/* ---- номер ---- */
+.num-edit-row {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
+}
+.digit-chip {
+  width: 40px; height: 48px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  color: var(--paper);
+  font: 700 1.05rem ui-monospace, monospace;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.digit-chip:hover {
+  border-color: var(--accent); color: var(--accent);
+  background: rgba(125,249,255,.08);
+  transform: translateY(-2px);
+}
+.digit-chip.plat { border-color: rgba(179,123,255,.5); color: #d6b8ff; }
+.digit-chip.edited { box-shadow: 0 0 0 2px rgba(125,249,255,.25); }
+.digit-chip.plat.edited { box-shadow: 0 0 0 2px rgba(179,123,255,.45); }
+
+/* ---- наклейки ---- */
+.sticker-shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px; margin-top: 12px;
+}
+.sticker-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px; border-radius: 14px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--glass-border);
+}
+.sticker-visual {
+  font-size: 42px; line-height: 1;
+  width: 72px; height: 72px;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.05);
+  border-radius: 14px;
+}
+.sticker-visual img { max-width: 100%; max-height: 100%; }
+.sticker-name { font-weight: 600; font-size: .9rem; }
+.sticker-price { font-size: .8rem; color: var(--muted); }
+
+.sticker-preview {
+  margin-top: 20px;
+  display: flex; justify-content: center;
+  position: relative;
+  min-height: 220px;
+}
+.sticker-preview .bank-card { margin: 0 auto; }
+.stickers-interactive { position: absolute; inset: 0; z-index: 5; }
+.sticker-drag {
+  position: absolute;
+  font-size: 32px; line-height: 1;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  cursor: grab;
+  user-select: none;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.5));
+  touch-action: none;
+}
+.sticker-drag img { max-width: 100%; max-height: 100%; }
+
+/* ---- platinum ---- */
+.platinum-perks {
+  margin: 12px 0 18px; padding-left: 18px;
+  color: var(--muted); font-size: .9rem; line-height: 1.7;
+}
+.platinum-badge {
+  display: inline-block;
+  padding: 8px 16px; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(125,249,255,.3), rgba(179,123,255,.3));
+  border: 1px solid rgba(255,255,255,.2);
+  color: #fff; font-weight: 700; letter-spacing: .05em;
+  box-shadow: 0 0 22px rgba(125,249,255,.25);
+}
+
+/* ---- эффекты ---- */
+.effects-shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px; margin-top: 12px;
+}
+.effect-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px; border-radius: 14px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+}
+.effect-card.owned { opacity: .7; }
+.effect-preview {
+  width: 120px; height: 72px; border-radius: 12px;
+  position: relative; overflow: hidden;
+  background: #14101f;
+  border: 1px solid var(--glass-border);
+}
+.fx-preview-shimmer {
+  background: linear-gradient(115deg, #14101f 30%, #4de3ff 45%, #b37bff 55%, #14101f 70%);
+  background-size: 250% 250%;
+  animation: fxShimmer 4.5s ease-in-out infinite;
+}
+.fx-preview-frost {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,.5) 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.5) 0 4px, transparent 5px),
+    radial-gradient(ellipse at top, rgba(200,235,255,.6), transparent 60%),
+    linear-gradient(180deg, #1c2230, #14101f);
+}
+.fx-preview-neon {
+  border: 2px solid rgba(125,249,255,.7);
+  box-shadow: 0 0 24px rgba(125,249,255,.45), inset 0 0 14px rgba(125,249,255,.25);
+  background: #0c0c14;
+}
+.effect-name { font-weight: 600; font-size: .9rem; }
+.effect-price { font-size: .8rem; color: var(--muted); }
+
+/* ---- кешбек ---- */
+.cashback-balance {
+  font-size: 1.05rem; margin-bottom: 14px;
+}
+.cashback-balance b { color: var(--accent); font-size: 1.2rem; }
+.cashback-withdraw { margin-top: 10px; }
+
+@media (max-width: 640px) {
+  .digit-chip { width: 30px; height: 42px; font-size: .95rem; }
+  .sticker-shop { grid-template-columns: repeat(2, 1fr); }
+  .effect-preview { width: 100px; height: 62px; }
+}
