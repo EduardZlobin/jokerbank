@@ -1,5 +1,5 @@
-import { sb, fmt, CUR } from './supabase.js';
-import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js';
+import { sb, fmt, CUR } from './supabase.js?v=202612300046';
+import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612300046';
 
 export let cards = [];
 export let current = null;
