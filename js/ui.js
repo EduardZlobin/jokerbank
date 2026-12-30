@@ -1,10 +1,10 @@
-import { sb, fmt } from './supabase.js?v=202612301321';
-import { profile, signIn, signOut } from './auth.js?v=202612301321';
-import { loadCards, renderCardPanel, fillBack, selected, initCreate } from './cards.js?v=202612301321';
-import { initTransfer } from './transfers.js?v=202612301321';
-import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612301321';
+import { sb, fmt } from './supabase.js?v=202612301334';
+import { profile, signIn, signOut } from './auth.js?v=202612301334';
+import { loadCards, renderCardPanel, fillBack, selected, initCreate } from './cards.js?v=202612301334';
+import { initTransfer } from './transfers.js?v=202612301334';
+import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612301334';
 
-import { loadAchievements, renderAchievements } from './achievements.js?v=202612301321';
+import { loadAchievements, renderAchievements } from './achievements.js?v=202612301334';
 
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g,
@@ -37,6 +37,8 @@ const ERR = {
   not_in_inventory: 'Этой наклейки нет в инвентаре',
   not_upgradable: 'Эту наклейку нельзя улучшить',
   layout_not_found: 'Расположение не найдено',
+  pattern_not_found: 'Узор не найден',
+  pattern_not_owned: 'Узор ещё не куплен',
   layout_not_owned: 'Расположение ещё не куплено',
   bad_color: 'Неизвестный цвет',
   same_color: 'У карты уже этот цвет',
@@ -96,7 +98,7 @@ export async function refresh(reload = true) {
   await Promise.all([renderRecent(), reload && loadAchievements()]);
 }
 
-import { headerRates } from './rates.js?v=202612301321';
+import { headerRates } from './rates.js?v=202612301334';
 
 export async function boot() {
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());

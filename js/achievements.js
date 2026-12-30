@@ -1,6 +1,6 @@
-import { sb, fmt } from './supabase.js?v=202612301321';
-import { $, esc, toast, errText, refresh, once } from './ui.js?v=202612301321';
-import { selected } from './cards.js?v=202612301321';
+import { sb, fmt } from './supabase.js?v=202612301334';
+import { $, esc, toast, errText, refresh, once } from './ui.js?v=202612301334';
+import { selected } from './cards.js?v=202612301334';
 
 const PREVIEW = 6;
 let list = null;   // null, пока не загружено

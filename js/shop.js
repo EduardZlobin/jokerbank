@@ -1,41 +1,44 @@
-import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301321';
-import { profile, signIn, signOut } from './auth.js?v=202612301321';
-import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612301321';
-import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612301321';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301334';
+import { profile, signIn, signOut } from './auth.js?v=202612301334';
+import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612301334';
+import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612301334';
 
 let currentId = null;
 let stickerCatalog = [];
 let effectCatalog = [];
 let upgrades = [];         // во что превращаются наклейки и с каким шансом
-let layouts = [];
 let inventory = [];        // { sticker_id, qty }
-let ownedLayouts = new Set();
+const looks = { pattern: { items: [], owned: new Set() }, layout: { items: [], owned: new Set() } };
 const sticker = id => stickerCatalog.find(s => s.id === id);
 
 const sel = () => cards.find(c => c.id === currentId) || cards[0] || null;
 
-import { headerRates } from './rates.js?v=202612301321';
+import { headerRates } from './rates.js?v=202612301334';
 
 async function loadCatalog() {
   const res = await Promise.all([
     sb.from('stickers').select('*').order('price_usd'), // вместе с неактивными: они бывают в инвентаре
     sb.from('card_effects').select('*').eq('active', true).order('price_usd'),
     sb.from('sticker_upgrades').select('*').order('weight', { ascending: false }),
-    sb.from('card_layouts').select('*').order('sort')
+    sb.from('card_layouts').select('*').order('sort'),
+    sb.from('card_patterns').select('*').order('sort')
   ]);
   const bad = res.find(r => r.error);
   if (bad) throw bad.error;
-  [stickerCatalog, effectCatalog, upgrades, layouts] = res.map(r => r.data);
+  [stickerCatalog, effectCatalog, upgrades, looks.layout.items, looks.pattern.items] = res.map(r => r.data);
 }
 
 async function loadOwned() {
-  const [inv, own] = await Promise.all([
+  const [inv, lay, pat] = await Promise.all([
     sb.from('user_stickers').select('sticker_id,qty'),
-    sb.from('user_layouts').select('layout_id')
+    sb.from('user_layouts').select('layout_id'),
+    sb.from('user_patterns').select('pattern_id')
   ]);
-  if (inv.error || own.error) throw inv.error || own.error;
+  const error = inv.error || lay.error || pat.error;
+  if (error) throw error;
   inventory = inv.data;
-  ownedLayouts = new Set(own.data.map(x => x.layout_id));
+  looks.layout.owned = new Set(lay.data.map(x => x.layout_id));
+  looks.pattern.owned = new Set(pat.data.map(x => x.pattern_id));
 }
 
 function confirmDialog(title, text) {
@@ -104,26 +107,31 @@ function renderColors() {
   });
 }
 
-/* ---------- расположение ---------- */
-function renderLayouts() {
-  const c = sel(), box = $('#layout-shop');
-  const has = l => Number(l.price_usd) === 0 || ownedLayouts.has(l.id);
-  box.innerHTML = layouts.filter(l => l.active || has(l)).map(l => {
-    const on = c.layout === l.id;
+/* ---------- узоры и расположение: купленное подходит ко всем своим картам ---------- */
+const LOOKS = {
+  pattern: { box: '#pattern-shop', rpc: 'card_set_pattern', arg: 'p_pattern', buy: 'Купить узор', it: 'Он', name: 'Узор', done: ['куплен', 'выбран'] },
+  layout: { box: '#layout-shop', rpc: 'card_set_layout', arg: 'p_layout', buy: 'Купить расположение', it: 'Оно', name: 'Расположение', done: ['куплено', 'выбрано'] }
+};
+
+function renderLook(kind) {
+  const c = sel(), t = LOOKS[kind], { items, owned } = looks[kind], box = $(t.box);
+  const has = l => Number(l.price_usd) === 0 || owned.has(l.id);
+  box.innerHTML = items.filter(l => l.active || has(l)).map(l => {
+    const on = c[kind] === l.id;
     return `<div class="layout-tile ${on ? 'active' : ''}">
-      <div class="layout-mini" aria-hidden="true">${cardHTML({ ...c, layout: l.id, stickers: [], effects: [], blocked: false })}</div>
+      <div class="layout-mini" aria-hidden="true">${cardHTML({ ...c, [kind]: l.id, stickers: [], effects: [], blocked: false })}</div>
       <div class="sticker-name">${esc(l.name)}</div>
-      <button class="btn alt" data-layout="${esc(l.id)}" ${on ? 'disabled' : ''}>${on ? 'Выбрано' : has(l) ? 'Поставить' : `Купить · ${Number(l.price_usd)}$`}</button>
+      <button class="btn alt" data-${kind}="${esc(l.id)}" ${on ? 'disabled' : ''}>${on ? 'Выбрано' : has(l) ? 'Поставить' : `Купить · ${Number(l.price_usd)}$`}</button>
     </div>`;
   }).join('');
-  box.querySelectorAll('[data-layout]').forEach(btn => {
+  box.querySelectorAll('button[data-' + kind + ']').forEach(btn => {
     btn.onclick = once(async () => {
-      const card = sel(), l = layouts.find(x => x.id === btn.dataset.layout), buy = !has(l);
-      if (buy && !await confirmDialog('Купить расположение',
-        `«${esc(l.name)}» за <b>${Number(l.price_usd)}$</b>? Оно сразу встанет на карту «${esc(card.name)}» и подойдёт к остальным вашим картам.`)) return;
-      const { data, error } = await sb.rpc('card_set_layout', { p_card: card.id, p_layout: l.id, p_buy: buy });
+      const card = sel(), l = items.find(x => x.id === btn.dataset[kind]), buy = !has(l);
+      if (buy && !await confirmDialog(t.buy,
+        `«${esc(l.name)}» за <b>${Number(l.price_usd)}$</b>? ${t.it} сразу встанет на карту «${esc(card.name)}» и подойдёт к остальным вашим картам.`)) return;
+      const { data, error } = await sb.rpc(t.rpc, { p_card: card.id, [t.arg]: l.id, p_buy: buy });
       if (error || !data?.ok) return toast(errText(error || data.error), true);
-      toast(`Расположение «${l.name}»` + (Number(data.charged) ? ` куплено (−${fmt(data.charged, data.currency)})` : ' выбрано'));
+      toast(`${t.name} «${l.name}» ` + (Number(data.charged) ? `${t.done[0]} (−${fmt(data.charged, data.currency)})` : t.done[1]));
       await refreshShop();
     });
   });
@@ -243,7 +251,7 @@ async function upgradeSticker(id) {
   const { data, error } = await sb.rpc('sticker_upgrade', { p_card: card.id, p_sticker: id });
   if (error || !data?.ok) return toast(errText(error || data.error), true);
   await refreshShop();
-  $('#prize').innerHTML = `${stickerFace(data.image)}<b>${esc(data.name)}</b>`;
+  $('#prize').innerHTML = `<div class="face">${stickerFace(data.image)}</div><b>${esc(data.name)}</b>`;
   const place = $('#prize-place');
   place.disabled = (sel().stickers || []).length >= (sel().level === 'Platinum' ? 5 : 2);
   place.title = place.disabled ? 'На карте нет места' : '';
@@ -451,7 +459,8 @@ function renderAll() {
   if (!cards.length) return;
   $('#shop-blocked').hidden = !sel().blocked;
   renderColors();
-  renderLayouts();
+  renderLook('pattern');
+  renderLook('layout');
   renderNumber();
   renderStickers();
   renderPlatinum();
