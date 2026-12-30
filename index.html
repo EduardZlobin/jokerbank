@@ -44,6 +44,12 @@
   <div class="modal-actions"><button type="button" class="btn alt" data-close>Отмена</button><button class="btn">Перевести</button></div>
 </form></dialog>
 
+<dialog id="m-block"><form id="f-block">
+  <h2 id="block-title">Заблокировать карту</h2><p class="note" id="block-text"></p>
+  <label id="block-pin">PIN карты<input name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off"></label>
+  <div class="modal-actions"><button type="button" class="btn alt" data-close>Отмена</button><button class="btn" id="block-ok">Заблокировать</button></div>
+</form></dialog>
+
 <dialog id="m-receipt"><h2>Чек</h2><div id="receipt-body"></div><div class="modal-actions"><button class="btn alt" data-close>Закрыть</button></div></dialog>
 <dialog id="m-history"><h2>История карты</h2><div class="scroll"><ul id="history" class="tx"></ul></div><div class="modal-actions"><button class="btn alt" data-close>Закрыть</button></div></dialog>
 

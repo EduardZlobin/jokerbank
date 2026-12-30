@@ -49,7 +49,7 @@ function renderCardSelect() {
   if (!cards.find(c => c.id === currentId)) currentId = cards[0].id;
   el.innerHTML = `<div class="tabs">${cards.map(c =>
     `<button aria-pressed="${c.id === currentId}" data-id="${c.id}">
-       ${esc(c.name)} ${CUR[c.currency] || ''} ${c.level === 'Platinum' ? '✦' : ''}
+       ${esc(c.name)} ${CUR[c.currency] || ''} ${c.level === 'Platinum' ? '✦' : ''}${c.blocked ? ' 🔒' : ''}
      </button>`).join('')}</div>`;
   el.querySelectorAll('.tabs button').forEach(b => {
     b.onclick = () => { currentId = b.dataset.id; renderAll(); };
@@ -368,6 +368,7 @@ function renderAll() {
   renderCardSelect();
   document.querySelectorAll('.shop-section').forEach(s => { s.hidden = !cards.length; });
   if (!cards.length) return;
+  $('#shop-blocked').hidden = !sel().blocked;
   renderColors();
   renderNumber();
   renderStickers();
