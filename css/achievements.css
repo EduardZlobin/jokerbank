@@ -1,0 +1,60 @@
+/* =========================================================
+   JokerBank — achievements.css
+   ========================================================= */
+#achievements {
+  margin-top: 32px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--card-shadow);
+}
+.ach-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ach-head h2 { margin-bottom: 4px; }
+#ach-count { color: var(--accent); font-weight: 600; white-space: nowrap; }
+#ach-note { margin: 0 0 16px; }
+
+.ach-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+.ach {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+}
+.ach.ready { border-color: var(--accent); background: rgba(125, 249, 255, 0.06); }
+.ach-icon {
+  flex: none; width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--glass);
+}
+.ach-icon svg { width: 22px; height: 22px; }
+.ach.ready .ach-icon { color: var(--accent); }
+.ach.claimed .ach-icon { color: #061019; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.ach-text { flex: 1; min-width: 0; line-height: 1.35; }
+.ach-text b { display: block; font-size: 0.92rem; }
+.ach-text small { color: var(--muted); font-size: 0.78rem; }
+.ach-reward { flex: none; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.ach.claimed .ach-reward { color: var(--good); }
+.ach .btn { flex: none; padding: 10px 12px; font-size: 0.82rem; }
+
+.ach-bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.ach-bar small { white-space: nowrap; }
+.ach-bar progress {
+  flex: 1; min-width: 0; height: 5px;
+  appearance: none; -webkit-appearance: none;
+  border: 0; border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+.ach-bar progress::-webkit-progress-bar { background: transparent; }
+.ach-bar progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+.ach-bar progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+
+#ach-more { margin-top: 10px; }
+@media (max-width: 640px) { #achievements { padding: 18px; margin-top: 24px; } }
