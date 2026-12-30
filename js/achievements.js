@@ -1,6 +1,6 @@
-import { sb, fmt } from './supabase.js?v=202612301254';
-import { $, esc, toast, errText, refresh, once } from './ui.js?v=202612301254';
-import { selected } from './cards.js?v=202612301254';
+import { sb, fmt } from './supabase.js?v=202612301321';
+import { $, esc, toast, errText, refresh, once } from './ui.js?v=202612301321';
+import { selected } from './cards.js?v=202612301321';
 
 const PREVIEW = 6;
 let list = null;   // null, пока не загружено
@@ -28,6 +28,9 @@ const ICON = {
   friends_3: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5.5a3 3 0 0 1 0 5M17.5 14c2.2.7 3.5 2.5 3.5 5"/>',
   veteran: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
   platinum: '<path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11"/>',
+  level_bronze: '<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/>',
+  level_silver: '<path d="m5 11 7-6 7 6M5 18l7-6 7 6"/>',
+  level_gold: '<path d="M4 18h16M4 7l4 5 4-7 4 7 4-5-2 11H6z"/>',
   payout_first: '<path d="M12 3v11M7.5 10l4.5 4.5L16.5 10M4 19h16"/>',
   payment_first: '<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',
   cashback: '<path d="M5 12a7 7 0 1 1 2.5 5.4M5 18v-6h6"/>',

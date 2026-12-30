@@ -2,25 +2,6 @@
    JokerBank — cards.css
    ========================================================= */
 
-.level {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: linear-gradient(90deg, rgba(125, 249, 255, 0.08), rgba(179, 123, 255, 0.08));
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  padding: 12px 18px;
-  margin-bottom: 26px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  backdrop-filter: blur(8px);
-}
-.level b {
-  color: var(--accent);
-  font-family: inherit;
-  font-weight: 700;
-}
-
 /* ---------- карта ---------- */
 .bank-card {
   position: relative;
@@ -435,3 +416,54 @@
 .bank-card.blocked { filter: grayscale(1) brightness(.72); }
 .blocked-note { margin: -14px 0 22px; text-align: center; }
 .blocked-note a { color: var(--accent); }
+
+/* ===== Плашка уровня ===== */
+.level-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.level-btn::after { content: ""; position: absolute; inset: -10px; } /* область нажатия больше плашки */
+.bank-card .card-level:has(.level-btn) { transition: box-shadow .2s ease, opacity .2s ease; }
+.bank-card .card-level:has(.level-btn):hover { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent); }
+.bank-card .card-level:is(.level-bronze, .level-silver, .level-gold) { opacity: 1; border-color: rgba(255, 255, 255, .45); color: #1c1206; }
+.bank-card .card-level.level-bronze { background: linear-gradient(135deg, #e9a56c, #b06a35); }
+.bank-card .card-level.level-silver { background: linear-gradient(135deg, #f1f3f6, #a9afb9); }
+.bank-card .card-level.level-gold { background: linear-gradient(135deg, #ffe27a, #d9a21b); }
+
+/* ===== Пресеты расположения (покупаются в магазине) =====
+   Ряды карты растворяются, и каждый элемент встаёт в свою ячейку сетки. */
+.bank-card.laid { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 5px; align-content: stretch; }
+.bank-card.laid > :is(.card-head, .card-mid, .card-foot) { display: contents; }
+.laid :is(.card-head-left, .card-level, .bal, .num, .card-foot > span, .card-foot > small) { position: relative; z-index: 1; min-width: 0; }
+.laid .card-head-left { grid-area: name; }
+.laid .card-level { grid-area: lvl; justify-self: end; align-self: start; }
+.laid .bal { grid-area: bal; }
+.laid .num { grid-area: num; }
+.laid .card-foot > span { grid-area: who; align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.laid .card-foot > small { grid-area: till; align-self: end; justify-self: end; }
+
+.l-mirror { grid-template: "lvl name" auto ". ." 1fr "bal bal" auto "num num" auto "x x" 1fr "till who" auto / auto minmax(0, 1fr); }
+.l-mirror .card-head-left { align-items: flex-end; text-align: right; }
+.l-mirror .card-level, .l-mirror .card-foot > small { justify-self: start; }
+.l-mirror :is(.bal, .num, .card-foot > span) { justify-self: end; max-width: 100%; }
+
+.l-balance { grid-template: "bal lvl" auto "num num" auto ". ." 1fr "name name" auto "who till" auto / minmax(0, 1fr) auto; }
+.l-balance .bal { align-self: start; font-size: 1.7rem; }
+
+.l-center { grid-template: "lvl lvl" auto "name name" auto ". ." 1fr "bal bal" auto "num num" auto "x x" 1fr "who till" auto / minmax(0, 1fr) auto; }
+.l-center :is(.card-level, .bal, .num) { justify-self: center; }
+.l-center .card-head-left { align-items: center; text-align: center; }
+
+.l-number { grid-template: "name lvl" auto ". ." 1fr "num num" auto "x x" 1fr "who bal" auto "till bal" auto / minmax(0, 1fr) auto; }
+.bank-card.l-number .num { font-size: 1.36rem; letter-spacing: .06em; justify-self: center; }
+.bank-card.l-number.long .num { font-size: 1.16rem; letter-spacing: .03em; }
+.l-number .bal { align-self: end; font-size: 1.25rem; }
+.l-number .card-foot > small { justify-self: start; }
+
+.l-bottom { grid-template: "name lvl" auto ". ." 1fr "num till" auto "who bal" auto / minmax(0, 1fr) auto; }
+.l-bottom .bal { align-self: end; font-size: 1.2rem; }
+.bank-card.l-bottom .num { align-self: end; font-size: .86rem; letter-spacing: .04em; }
+
+@media (max-width: 420px) {
+  .bank-card.l-number .num { font-size: clamp(.95rem, 4.9vw, 1.2rem); letter-spacing: .03em; }
+  .bank-card.l-number.long .num { font-size: clamp(.8rem, 4vw, 1rem); letter-spacing: .01em; }
+  .bank-card.l-number .bal, .bank-card.l-bottom .bal { font-size: 1.1rem; }
+  .bank-card.l-bottom .num { font-size: clamp(.68rem, 3.2vw, .8rem); letter-spacing: 0; }
+}

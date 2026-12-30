@@ -58,8 +58,6 @@ input, select, textarea { border-radius: 10px; }
 #cabinet .grid > .tx-section { margin-top: 51px; } /* вровень с блоком карты под заголовком */
 
 /* ---------- блок с картами ---------- */
-.card-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.level { margin: 0; padding: 0; gap: 6px; background: none; border: 0; backdrop-filter: none; font-size: 14px; }
 #card-panel { align-items: stretch; gap: 20px; }
 
 .card-display {
@@ -150,7 +148,8 @@ input, select, textarea { border-radius: 10px; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px;
+  gap: 8px;
+  padding: 2px 6px;
   background: var(--glass);
   border: 1px solid var(--glass-border);
   border-radius: 10px;
@@ -171,10 +170,10 @@ input, select, textarea { border-radius: 10px; }
 }
 .nav-btn:hover { color: var(--accent); }
 .nav-btn:disabled { opacity: 0.35; color: var(--muted); cursor: default; }
-.nav-info { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
-.card-name-display { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--accent); }
-.card-counter { font-size: 12px; color: var(--muted); }
-.add-card-link { padding: 4px 8px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+.nav-info { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.card-name-display { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--accent); }
+.card-counter { flex: none; font-size: 12px; color: var(--muted); }
+.add-card-link { flex: none; min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
 .add-card-link:hover { text-decoration: underline; }
 
 /* ---------- ачивки: плитки как «Специальные предложения» ---------- */
@@ -239,6 +238,30 @@ dialog:not(#m-receipt, #m-history) .modal-actions .btn.alt { flex: 1; }
 .colors input[value="white"] { background: linear-gradient(135deg, #f0f0f0, #d0d0d0); }
 .colors input[value="pink"] { background: linear-gradient(135deg, #ff7ab8, #ff4f9e); }
 
+/* ---------- окно уровня карты ---------- */
+.lvl-bar { margin: 16px 0; }
+.lvl-bar-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 14px; color: var(--muted); }
+.lvl-bar-head b { color: var(--paper); font-variant-numeric: tabular-nums; }
+.lvl-track { height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.1); }
+.lvl-track i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.lvl-bar.full b { color: var(--good); }
+.lvl-bar.full i { background: var(--good); }
+.lvl-up { width: 100%; margin-top: 4px; }
+#lvl-cost { margin: 10px 0 0; text-align: center; }
+.lvl-list { list-style: none; margin: 20px 0; padding: 0; display: grid; gap: 8px; }
+.lvl-list li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: 12px; }
+.lvl-list li.now { border-color: var(--accent); box-shadow: 0 0 20px rgba(125, 249, 255, 0.2); }
+.lvl-list li.done { border-color: rgba(107, 255, 141, 0.4); }
+.lvl-dot { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-weight: 700; color: #1c1206; }
+.lvl-dot.level-basic { background: linear-gradient(135deg, #9aa3b2, #6b7280); }
+.lvl-dot.level-bronze { background: linear-gradient(135deg, #e9a56c, #b06a35); }
+.lvl-dot.level-silver { background: linear-gradient(135deg, #f1f3f6, #a9afb9); }
+.lvl-dot.level-gold { background: linear-gradient(135deg, #ffe27a, #d9a21b); }
+.lvl-name { flex: 1; min-width: 0; line-height: 1.35; }
+.lvl-name small { display: block; color: var(--muted); font-size: 12px; }
+.lvl-state { color: var(--muted); font-size: 13px; font-weight: 600; }
+.lvl-list .done .lvl-state { color: var(--good); }
+
 /* ---------- узкие экраны ---------- */
 @media (max-width: 980px) {
   #cabinet .grid { grid-template-columns: minmax(0, 1fr); }
@@ -248,6 +271,7 @@ dialog:not(#m-receipt, #m-history) .modal-actions .btn.alt { flex: 1; }
   .card-display { min-height: 330px; padding: 36px 16px; }
   .hero, #pay, dialog:not(#m-receipt, #m-history) { padding: 26px 20px; }
   .action-btn { font-size: 13px; }
+  .add-card-link .wide { display: none; }
   .ach-list { gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,6 @@
-import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301254';
-import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612301254';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301321';
+import { openLevel } from './levels.js?v=202612301321';
+import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612301321';
 
 export let cards = [];
 export let current = null;
@@ -7,7 +8,7 @@ export const selected = () => cards.find(c => c.id === current);
 
 export async function loadCards() {
   const { data, error } = await sb.from('cards')
-    .select('id,number,name,holder_name,currency,brand,color,level,balance,expires_at,number_edit_count,number_edited_positions,cashback_balance,effects,stickers,cvv,blocked').order('created_at');
+    .select('id,number,name,holder_name,currency,brand,color,level,balance,expires_at,number_edit_count,number_edited_positions,cashback_balance,effects,stickers,cvv,blocked,layout').order('created_at');
   if (error) throw error;
   cards = data;
   if (!cards.find(c => c.id === current)) current = cards[0]?.id ?? null;
@@ -31,18 +32,21 @@ const secret = (value, mask) => `<span class="sec">${value}</span><span class="m
 const secretNum = n => secret(spaced(esc(n)), spaced('•'.repeat(n.length - 4)) + ' ' + esc(n.slice(-4)));
 const dots = '••••';
 
-export function cardHTML(c, { eye = false } = {}) {
+// eye и level включают кнопки: глазик и плашку уровня. В магазине карта без них.
+export function cardHTML(c, { eye = false, level = false } = {}) {
   const fx = (c.effects || []).map(e => 'fx-' + e).join(' ');
   const stickers = (c.stickers || []).map(stickerHTML).join('');
 
-  const lvl = (c.level || 'Basic').toLowerCase();
-  return `<div class="bank-card c-${esc(c.color)} ${fx}${c.blocked ? ' blocked' : ''}${hidden ? ' masked' : ''}">
+  const name = c.level || 'Basic', lvl = name.toLowerCase();
+  // пресет расположения: стили .laid.l-… в cards.css
+  const laid = c.layout && c.layout !== 'classic' ? ` laid l-${esc(c.layout)}${c.number.length > 16 ? ' long' : ''}` : '';
+  return `<div class="bank-card c-${esc(c.color)} ${fx}${c.blocked ? ' blocked' : ''}${hidden ? ' masked' : ''}${laid}">
     <div class="row card-head">
       <div class="card-head-left">
         <strong>${esc(c.name)}</strong>
         <span class="brand">${esc(c.brand)}</span>
       </div>
-      ${c.blocked ? '<span class="card-level level-blocked">🔒 Заблокирована</span>' : `<span class="card-level level-${esc(lvl)}">${esc(c.level || 'Basic')}</span>`}
+      ${c.blocked ? '<span class="card-level level-blocked">🔒 Заблокирована</span>' : `<span class="card-level level-${esc(lvl)}">${level ? `<button type="button" class="level-btn" id="btn-level" title="Уровень карты" aria-label="Уровень карты: ${esc(name)}">${esc(name)}</button>` : esc(name)}</span>`}
     </div>
     <div class="card-mid">
       <div class="bal">${secret(esc(fmtBal(c.balance, c.currency)), '••••••')}${eye ? `<button type="button" class="eye" id="btn-eye">${EYE}</button>` : ''}</div>
@@ -166,7 +170,6 @@ const sideCard = (side, c) => `<div class="side-card ${side}-card ${c ? 'c-' + e
 
 export function renderCardPanel() {
   const el = $('#card-panel'), c = selected();
-  $('#level').innerHTML = `Уровень карты: <b>${esc(c?.level || 'Basic')}</b>`;
   if (!c) {
     el.innerHTML = `<div class="card-display"><div class="no-card"><h3>Оформите новую карту</h3><p class="empty">У вас пока нет карт. Первая — бесплатно.</p><button class="btn" id="btn-new">Создание карты</button></div></div>`;
   } else {
@@ -177,7 +180,7 @@ export function renderCardPanel() {
         ${sideCard('left', many && near(-1))}
         <div class="main-card-container">
           <div class="card-title" aria-hidden="true">${esc(c.name)}</div>
-          <div class="flip"><div class="flip-inner">${cardHTML(c, { eye: true })}${backHTML(c)}</div></div>
+          <div class="flip"><div class="flip-inner">${cardHTML(c, { eye: true, level: true })}${backHTML(c)}</div></div>
         </div>
         ${sideCard('right', many && near(1))}
       </div></div>
@@ -192,14 +195,16 @@ export function renderCardPanel() {
           <div class="nav-info">
             <div class="card-name-display">${c.blocked ? '🔒 ' : ''}${esc(c.name)} ${CUR[c.currency]}</div>
             <div class="card-counter">${i + 1} из ${cards.length}</div>
-            <button class="add-card-link" id="btn-new">Новая карта · 50$</button>
           </div>
+          <button class="add-card-link" id="btn-new" title="Новая карта за 50$">Новая<span class="wide"> карта</span> · 50$</button>
           <button class="nav-btn" id="btn-next" aria-label="Следующая карта" ${many ? '' : 'disabled'}>›</button>
         </div>
       </div>`;
     el.querySelector('.card-back').setAttribute('aria-hidden', 'true');
     initFlip(el);
     $('#btn-block').onclick = openBlock;
+    const lvl = $('#btn-level'); // у заблокированной карты вместо уровня замок
+    if (lvl) lvl.onclick = e => { e.stopPropagation(); openLevel(); };
     // без once: карты можно листать, не дожидаясь загрузки операций
     const go = step => () => {
       current = near(step).id;
