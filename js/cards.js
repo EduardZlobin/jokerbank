@@ -16,15 +16,16 @@ export async function loadCards() {
 const spaced = n => n.replace(/(\d{4})(?=\d)/g, '$1 ');
 const exp = d => d.slice(5, 7) + '/' + d.slice(2, 4); // из ГГГГ-ММ-ДД, без сдвига часового пояса
 
+// image: эмодзи или путь к картинке (img/stickers/….png)
+export const isImg = v => /^https?:|\.(png|webp|gif|jpe?g|svg)$/i.test(v || '');
+export const stickerFace = v => isImg(v) ? `<img src="${esc(v)}" alt="" draggable="false">` : esc(v || '⭐');
+export const stickerStyle = s =>
+  `left:${Number(s.x)}%;top:${Number(s.y)}%;transform:translate(-50%,-50%) rotate(${Number(s.rot) || 0}deg) scale(${Number(s.scale) || 1})`;
+const stickerHTML = s => `<div class="sticker${isImg(s.image) ? ' img' : ''}" style="${stickerStyle(s)}">${stickerFace(s.image)}</div>`;
+
 export function cardHTML(c) {
   const fx = (c.effects || []).map(e => 'fx-' + e).join(' ');
-  const stickers = (c.stickers || []).map(s => {
-    const style = `left:${s.x}%;top:${s.y}%;transform:translate(-50%,-50%) rotate(${s.rot || 0}deg) scale(${s.scale || 1})`;
-    const inner = s.image && (s.image.startsWith('/') || s.image.startsWith('http'))
-      ? `<img src="${esc(s.image)}" alt="">`
-      : esc(s.image || '⭐');
-    return `<div class="sticker" style="${style}">${inner}</div>`;
-  }).join('');
+  const stickers = (c.stickers || []).map(stickerHTML).join('');
 
   const lvl = (c.level || 'Basic').toLowerCase();
   return `<div class="bank-card c-${esc(c.color)} ${fx}">

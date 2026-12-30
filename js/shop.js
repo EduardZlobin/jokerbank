@@ -1,7 +1,7 @@
 import { sb, fmt, CUR } from './supabase.js';
 import { profile, signIn, signOut } from './auth.js';
 import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js';
-import { cards, loadCards, cardHTML } from './cards.js';
+import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js';
 
 let currentId = null;
 let stickerCatalog = [];
@@ -145,10 +145,10 @@ function renderStickers() {
   const max = c.level === 'Platinum' ? 5 : 2;
   const placed = c.stickers || [];
   $('#sticker-note').innerHTML =
-    `Размещено: <b>${placed.length}/${max}</b>. Наклейку можно перетаскивать по карте, двойной клик убирает её.`;
+    `Размещено: <b>${placed.length}/${max}</b>. ${placed.length ? 'Нажмите на наклейку на карте: тяните её, чтобы переместить, ↻ вращает, ⤡ меняет размер, ✕ убирает.' : 'Купленная наклейка появится на карте, её можно двигать, вращать и менять размер.'}`;
   $('#sticker-shop').innerHTML = stickerCatalog.map(s => `
     <div class="sticker-card">
-      <div class="sticker-visual">${esc(s.image)}</div>
+      <div class="sticker-visual">${stickerFace(s.image)}</div>
       <div class="sticker-name">${esc(s.name)}</div>
       <div class="sticker-price">${s.price_usd}$</div>
       <button class="btn alt" data-buy="${s.id}" ${placed.length >= max ? 'disabled' : ''}>Купить</button>
@@ -157,11 +157,12 @@ function renderStickers() {
     btn.onclick = once(async () => {
       const card = sel(); const s = stickerCatalog.find(x => x.id === btn.dataset.buy);
       const ok = await confirmDialog('Купить наклейку',
-        `«${esc(s.name)}» за <b>${s.price_usd}$</b>? Она появится на карте — потом можно перетащить.`);
+        `«${esc(s.name)}» за <b>${s.price_usd}$</b>? Она появится на карте — потом можно двигать, вращать и менять размер.`);
       if (!ok) return;
       const { data, error } = await sb.rpc('shop_buy_sticker', { p_card: card.id, p_sticker: s.id });
       if (error || !data?.ok) return toast(errText(error || data.error), true);
       toast(`Наклейка «${s.name}» куплена`);
+      picked = { card: card.id, index: data.index };
       await refreshShop();
     });
   });
@@ -169,67 +170,99 @@ function renderStickers() {
   renderStickerPreview(c);
 }
 
+let picked = null;                 // { card, index } выбранной наклейки
+let saving = Promise.resolve();    // сохранения идут по очереди, чтобы старое не перезаписало новое
+
+function saveSticker(card, index, s) {
+  const args = { p_card: card, p_index: index, p_x: s.x, p_y: s.y, p_rot: s.rot || 0, p_scale: s.scale || 1 };
+  saving = saving.then(async () => {
+    const { data, error } = await sb.rpc('shop_transform_sticker', args);
+    if (error || !data?.ok) toast('Не удалось сохранить наклейку: ' + errText(error || data.error), true);
+  }).catch(e => { console.error(e); toast('Не удалось сохранить наклейку', true); });
+}
+
 function renderStickerPreview(c) {
   const wrap = $('#sticker-preview');
-  wrap.innerHTML = cardHTML({ ...c, stickers: [] }); // наклейки рисуем ниже, иначе они двоятся
-  const cardEl = wrap.querySelector('.bank-card');
-  if (!cardEl) return;
+  wrap.innerHTML = `<div class="sticker-stage">${cardHTML(c)}<div class="stickers-interactive"></div></div>`;
+  const layer = wrap.querySelector('.stickers-interactive');
+  const faces = wrap.querySelectorAll('.sticker');
+  const boxes = [];
+  if (picked && (picked.card !== c.id || !c.stickers?.[picked.index])) picked = null;
 
-  // интерактивные наклейки поверх
-  const layer = document.createElement('div');
-  layer.className = 'stickers-interactive';
-  cardEl.appendChild(layer);
+  const pick = i => {
+    picked = i === null ? null : { card: c.id, index: i };
+    boxes.forEach((b, n) => b.classList.toggle('picked', n === i));
+  };
+  // клик мимо наклеек снимает выделение
+  wrap.onpointerdown = e => { if (!e.target.closest('.sticker-box')) pick(null); };
 
   (c.stickers || []).forEach((s, i) => {
-    const el = document.createElement('div');
-    el.className = 'sticker-drag';
-    el.style.left = s.x + '%';
-    el.style.top = s.y + '%';
-    el.style.transform = `translate(-50%,-50%) rotate(${s.rot || 0}deg) scale(${s.scale || 1})`;
-    el.textContent = s.image || '⭐';
-    layer.appendChild(el);
+    s.x = Number(s.x); s.y = Number(s.y); s.rot = Number(s.rot) || 0; s.scale = Number(s.scale) || 1;
+    const box = document.createElement('div');
+    box.className = 'sticker-box' + (isImg(s.image) ? ' img' : '');
+    box.innerHTML = `<button type="button" class="st-h st-del" title="Убрать" aria-label="Убрать наклейку">✕</button>
+      <span class="st-h st-rot" title="Вращать">↻</span>
+      <span class="st-h st-size" title="Размер">⤡</span>`;
+    layer.append(box);
+    boxes.push(box);
 
-    let dragging = false, moved = false, startX, startY, startL, startT;
-    el.addEventListener('pointerdown', e => {
-      dragging = true; moved = false; el.setPointerCapture(e.pointerId);
-      startX = e.clientX; startY = e.clientY;
-      startL = s.x; startT = s.y;
-      el.style.cursor = 'grabbing';
-    });
-    el.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      moved = true;
-      const rect = cardEl.getBoundingClientRect();
-      const dx = (e.clientX - startX) / rect.width * 100;
-      const dy = (e.clientY - startY) / rect.height * 100;
-      s.x = Math.max(0, Math.min(100, startL + dx));
-      s.y = Math.max(0, Math.min(100, startT + dy));
-      el.style.left = s.x + '%';
-      el.style.top = s.y + '%';
-    });
-    const drop = async () => {
-      if (!dragging) return;
-      dragging = false; el.style.cursor = 'grab';
-      if (!moved) return;
-      const { data, error } = await sb.rpc('shop_move_sticker', {
-        p_card: c.id, p_index: i, p_x: Number(s.x.toFixed(2)), p_y: Number(s.y.toFixed(2))
-      });
-      if (error || !data?.ok) toast('Не удалось сохранить место наклейки', true);
+    const draw = () => {
+      faces[i].style.cssText = stickerStyle(s);
+      box.style.cssText = `left:${s.x}%;top:${s.y}%;--k:${s.scale};transform:translate(-50%,-50%) rotate(${s.rot}deg)`;
     };
-    el.addEventListener('pointerup', drop);
-    el.addEventListener('pointercancel', drop);
+    draw();
 
-    // удалить по двойному клику
-    el.addEventListener('dblclick', once(async () => {
-      const ok = await confirmDialog('Убрать наклейку',
-        'Убрать наклейку с карты? Деньги не возвращаются.');
+    let act = null;
+    box.onpointerdown = e => {
+      if (act || e.button || e.target.closest('.st-del')) return;
+      e.preventDefault();
+      pick(i);
+      const area = layer.getBoundingClientRect();
+      const cx = area.left + area.width * s.x / 100, cy = area.top + area.height * s.y / 100;
+      act = {
+        mode: e.target.closest('.st-rot') ? 'rot' : e.target.closest('.st-size') ? 'size' : 'move',
+        id: e.pointerId, area, cx, cy, px: e.clientX, py: e.clientY,
+        angle: Math.atan2(e.clientY - cy, e.clientX - cx), dist: Math.hypot(e.clientX - cx, e.clientY - cy) || 1,
+        from: { ...s }, moved: false
+      };
+      box.setPointerCapture(e.pointerId);
+    };
+    box.onpointermove = e => {
+      if (!act || e.pointerId !== act.id) return;
+      const { area, cx, cy, from } = act;
+      act.moved = true;
+      const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+      if (act.mode === 'move') {
+        s.x = lim(from.x + (e.clientX - act.px) / area.width * 100, 0, 100);
+        s.y = lim(from.y + (e.clientY - act.py) / area.height * 100, 0, 100);
+      } else if (act.mode === 'rot') {
+        s.rot = (from.rot + (Math.atan2(e.clientY - cy, e.clientX - cx) - act.angle) * 180 / Math.PI) % 360;
+      } else {
+        s.scale = lim(from.scale * Math.hypot(e.clientX - cx, e.clientY - cy) / act.dist, 0.5, 3);
+      }
+      draw();
+    };
+    const drop = e => {
+      if (!act || e.pointerId !== act.id) return;
+      const { moved } = act;
+      act = null;
+      if (moved) saveSticker(c.id, i, s);
+    };
+    box.onpointerup = drop;
+    box.onpointercancel = drop;
+
+    box.querySelector('.st-del').onclick = once(async () => {
+      const ok = await confirmDialog('Убрать наклейку', 'Убрать наклейку с карты? Деньги не возвращаются.');
       if (!ok) return;
+      await saving;
       const { data, error } = await sb.rpc('shop_remove_sticker', { p_card: c.id, p_index: i });
       if (error || !data?.ok) return toast(errText(error || data.error), true);
+      picked = null;
       toast('Наклейка убрана');
       await refreshShop();
-    }));
+    });
   });
+  if (picked) pick(picked.index);
 }
 
 /* ---------- platinum ---------- */
@@ -342,6 +375,7 @@ function renderAll() {
 }
 
 async function refreshShop() {
+  await saving;
   await loadCards();
   if (!cards.find(c => c.id === currentId)) currentId = cards[0]?.id ?? null;
   renderAll();
