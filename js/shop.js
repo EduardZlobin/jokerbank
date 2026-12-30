@@ -1,7 +1,7 @@
-import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301338';
-import { profile, signIn, signOut } from './auth.js?v=202612301338';
-import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612301338';
-import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612301338';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301345';
+import { profile, signIn, signOut } from './auth.js?v=202612301345';
+import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612301345';
+import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612301345';
 
 let currentId = null;
 let stickerCatalog = [];
@@ -13,7 +13,7 @@ const sticker = id => stickerCatalog.find(s => s.id === id);
 
 const sel = () => cards.find(c => c.id === currentId) || cards[0] || null;
 
-import { headerRates } from './rates.js?v=202612301338';
+import { headerRates } from './rates.js?v=202612301345';
 
 async function loadCatalog() {
   const res = await Promise.all([
@@ -242,11 +242,11 @@ async function placeSticker(id) {
 }
 
 async function upgradeSticker(id) {
-  const card = sel(), s = sticker(id), ways = upgrades.filter(u => u.from_id === id);
+  const card = sel(), s = sticker(id), ways = upgrades.filter(u => u.from_id === id).sort((a, b) => b.weight - a.weight);
   const total = ways.reduce((n, u) => n + u.weight, 0);
   const ok = await confirmDialog(`Улучшить: ${s.name}`,
     `За <b>${Number(s.upgrade_price_usd)}$</b> с карты «${esc(card.name)}» наклейка превратится в одну случайную:
-     <span class="odds">${ways.map(u => { const t = sticker(u.to_id); return t ? `<span>${stickerFace(t.image)}<em>${esc(t.name.replace(`${s.name} · `, ''))}</em><b>${(u.weight / total * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%</b></span>` : ''; }).join('')}</span>`);
+     <span class="odds">${ways.map(u => { const t = sticker(u.to_id); return t ? `<span title="${esc(t.name)}">${stickerFace(t.image)}<em>${esc(t.name.replace(`${s.name} · `, ''))}</em><b>${(u.weight / total * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%</b></span>` : ''; }).join('')}</span>`);
   if (!ok) return;
   const { data, error } = await sb.rpc('sticker_upgrade', { p_card: card.id, p_sticker: id });
   if (error || !data?.ok) return toast(errText(error || data.error), true);

@@ -1,4 +1,4 @@
-import { TEXTURES } from './textures.js?v=202612301338';
+import { TEXTURES } from './textures.js?v=202612301345';
 
 // Улучшенные наклейки: та же картинка, перекрашенная по яркости.
 // В базе у них адрес с пометкой, например img/stickers/ace.png#gold или ⭐#gold.

@@ -225,12 +225,7 @@
 #inventory .btn:first-of-type { margin-top: auto; }
 .sticker-name { text-align: center; line-height: 1.25; }
 .empty-inv { grid-column: 1 / -1; margin: 0; }
-.odds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin-top: 14px; }
-.odds > span { display: flex; align-items: center; gap: 8px; }
-.odds img { width: 30px; height: 30px; }
-.odds .emoji { flex: none; width: 30px; font-size: 24px; }
 .prize .emoji { font-size: 120px; }
-.odds em { flex: 1; font-style: normal; color: var(--paper); line-height: 1.2; }
 .prize { display: grid; justify-items: center; gap: 14px; padding: 24px 0 8px; font-size: 1.15rem; }
 .prize .face { filter: drop-shadow(0 0 28px rgba(179,123,255,.55)); }
 .prize img { display: block; width: 150px; height: 150px; }
@@ -244,8 +239,10 @@ dialog[open] .prize .face { animation: prizeIn .6s cubic-bezier(.2, 1.4, .4, 1) 
   .layout-mini { width: 129px; height: 82px; }
   .layout-mini .bank-card { transform: scale(.38); }
 }
-@media (max-width: 480px) {
-  .odds > span { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 8px; }
-  .odds > span > :first-child { grid-row: span 2; }
-  .odds b { text-align: left; }
-}
+/* шансы улучшения: крупный рисунок и процент под ним, название в подсказке */
+.odds { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px 4px; margin-top: 14px; }
+.odds > span { display: grid; justify-items: center; position: relative; }
+.odds img { width: 48px; height: 48px; }
+.odds .emoji { font-size: 38px; line-height: 48px; }
+.odds em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.odds b { font-size: .8rem; }

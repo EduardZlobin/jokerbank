@@ -302,8 +302,8 @@
 .sv-leopard { filter: url(#sv-leopard) drop-shadow(0 0 3px rgba(255, 170, 60, .7)); }
 .sv-marble { filter: url(#sv-marble) drop-shadow(0 0 4px rgba(255, 220, 140, .7)); }
 .sv-cyber { filter: url(#sv-cyber) drop-shadow(0 0 5px #19f0c8); }
-.sv-magma { filter: url(#sv-magma) drop-shadow(0 0 6px #ff5a14); }
-.sv-galaxy { filter: url(#sv-galaxy) drop-shadow(0 0 4px #ff3fb4) drop-shadow(0 0 7px #6a5bff); }
+.sv-zebra { filter: url(#sv-zebra) drop-shadow(0 0 4px rgba(255, 255, 255, .7)); }
+.sv-royal { filter: url(#sv-royal) drop-shadow(0 0 5px #ffc53d) drop-shadow(0 0 8px #b3124c); }
 @keyframes svHolo { to { filter: url(#sv-holo) hue-rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .sv-holo { animation: none; } }
 
