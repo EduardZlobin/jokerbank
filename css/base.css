@@ -140,7 +140,7 @@ main > h2 {
   color: var(--muted);
   font-size: 0.8rem;
 }
-.rates span {
+.rates .rate {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
@@ -151,6 +151,10 @@ main > h2 {
   white-space: nowrap;
 }
 .rates b { color: var(--accent); font-weight: 600; }
+.rates .rate { color: inherit; text-decoration: none; }
+.rates .rate:hover { border-color: var(--accent); }
+.rates select { width: auto; margin: 0; padding: 4px 8px; border-radius: 999px; font-size: inherit; }
+.rates .rate-all { color: var(--accent); white-space: nowrap; }
 
 .me {
   display: flex;

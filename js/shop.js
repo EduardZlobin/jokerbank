@@ -9,13 +9,7 @@ let effectCatalog = [];
 
 const sel = () => cards.find(c => c.id === currentId) || cards[0] || null;
 
-async function loadRates() {
-  const { data } = await sb.from('rates_history').select('day,code,value')
-    .order('day', { ascending: false }).limit(5);
-  if (!data?.length) return;
-  $('#rates').innerHTML = data.filter(r => r.day === data[0].day)
-    .map(r => `<span>${esc(r.code)} <b>${Number(r.value).toFixed(2)}</b></span>`).join('');
-}
+import { headerRates } from './rates.js?v=202612300046';
 
 async function loadCatalog() {
   const [st, ef] = await Promise.all([
@@ -383,7 +377,7 @@ async function refreshShop() {
 
 export async function initShop() {
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
-  loadRates();
+  headerRates();
   const p = await profile();
   $('#shop-guest').hidden = !!p;
   $('#shop-app').hidden = !p;
