@@ -1,3 +1,5 @@
+import { TEXTURES } from './textures.js?v=202612301338';
+
 // Улучшенные наклейки: та же картинка, перекрашенная по яркости.
 // В базе у них адрес с пометкой, например img/stickers/ace.png#gold или ⭐#gold.
 // Цвета в каждой строке идут от тёмных мест картинки к светлым.
@@ -17,13 +19,22 @@ const GRAY = '.3 .45 .25 0 0 '.repeat(3) + '0 0 0 1 0';
 const defs = document.createElement('div');
 defs.setAttribute('aria-hidden', 'true');
 defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+// Узор ложится на средние тона: тени и блики наклейки остаются, поэтому рисунок читается.
+const SHADE = '0 .36 .5 .54 .61';
+const textured = ([id, body]) => {
+  const src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${body}</svg>`)}`;
+  return `<filter id="sv-${id}" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" values="${GRAY}"/><feComponentTransfer result="shade">${['R', 'G', 'B'].map(c => `<feFunc${c} type="table" tableValues="${SHADE}"/>`).join('')}</feComponentTransfer>
+    <feImage href="${src}" x="0" y="0" width="1" height="1" preserveAspectRatio="xMidYMid slice" result="pattern"/>
+    <feBlend in="shade" in2="pattern" mode="hard-light"/><feComposite in2="SourceAlpha" operator="in"/></filter>`;
+};
 defs.innerHTML = `<svg width="0" height="0">${Object.entries(RAMPS).map(([id, stops]) =>
   `<filter id="sv-${id}" color-interpolation-filters="sRGB"><feColorMatrix values="${GRAY}"/><feComponentTransfer>${
-    ['R', 'G', 'B'].map((c, i) => `<feFunc${c} type="table" tableValues="${channel(stops, i)}"/>`).join('')}</feComponentTransfer></filter>`).join('')}</svg>`;
+    ['R', 'G', 'B'].map((c, i) => `<feFunc${c} type="table" tableValues="${channel(stops, i)}"/>`).join('')}</feComponentTransfer></filter>`).join('')}${Object.entries(TEXTURES).map(textured).join('')}</svg>`;
 document.body.append(defs);
 
 // 'ace.png#gold' → ['ace.png', 'gold']
 export function splitImage(v) {
   const [src, variant] = String(v || '').split('#');
-  return [src, variant in RAMPS ? variant : ''];
+  return [src, variant in RAMPS || variant in TEXTURES ? variant : ''];
 }

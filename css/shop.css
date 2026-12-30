@@ -244,3 +244,8 @@ dialog[open] .prize .face { animation: prizeIn .6s cubic-bezier(.2, 1.4, .4, 1) 
   .layout-mini { width: 129px; height: 82px; }
   .layout-mini .bank-card { transform: scale(.38); }
 }
+@media (max-width: 480px) {
+  .odds > span { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 8px; }
+  .odds > span > :first-child { grid-row: span 2; }
+  .odds b { text-align: left; }
+}
