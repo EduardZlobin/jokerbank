@@ -1,5 +1,5 @@
-import { sb, fmt, CUR } from './supabase.js?v=202612300046';
-import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612300046';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612300053';
+import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612300053';
 
 export let cards = [];
 export let current = null;
@@ -37,7 +37,7 @@ export function cardHTML(c) {
       <span class="card-level level-${esc(lvl)}">${esc(c.level || 'Basic')}</span>
     </div>
     <div class="card-mid">
-      <div class="bal">${esc(fmt(c.balance, c.currency))}</div>
+      <div class="bal">${esc(fmtBal(c.balance, c.currency))}</div>
       <div class="num">${spaced(esc(c.number))}</div>
     </div>
     <div class="row card-foot">
@@ -48,15 +48,91 @@ export function cardHTML(c) {
   </div>`;
 }
 
+/* ---------- оборот карты ---------- */
+function backHTML(c) {
+  return `<div class="bank-card card-back c-${esc(c.color)} ${(c.effects || []).includes('neon') ? 'fx-neon' : ''}">
+    <div class="back-stripe"></div>
+    <div class="back-sign"><i>${esc(c.holder_name)}</i><span>${spaced(esc(c.number))}</span></div>
+    <div class="back-cols">
+      <div class="back-ops"><h4>Последние операции</h4><ul id="back-ops"><li>Загрузка…</li></ul></div>
+      <div class="back-sum"><h4>За месяц</h4><dl>
+        <dt>Потрачено</dt><dd id="back-spent">…</dd>
+        <dt>Кешбек</dt><dd id="back-cash">…</dd>
+        <dt>Баланс</dt><dd>${esc(fmtBal(c.balance, c.currency))}</dd></dl></div>
+    </div>
+  </div>`;
+}
+
+// Траты: покупки, оплаты и переводы другим людям. Переводы между своими картами не считаются.
+export function monthTotals(c, rows) {
+  const out = rows.filter(r => r.sender_card_id === c.id);
+  const spent = out.filter(r => !(r.type === 'card_transfer' && r.recipient_discord_id === r.sender_discord_id))
+    .reduce((s, r) => s + Number(r.sent_amount), 0);
+  if (c.level !== 'Platinum') return { spent, cashback: null };
+  // если Platinum куплен в этом месяце, кешбек идёт только с оплат после покупки
+  const since = out.find(r => r.type === 'card_purchase' && r.description === 'Активация Platinum статуса')?.created_at;
+  const cashback = out.filter(r => r.type === 'payment' && (!since || new Date(r.created_at) > new Date(since)))
+    .reduce((s, r) => s + Number(r.sent_amount) * 0.04, 0);
+  return { spent, cashback };
+}
+
+export async function fillBack(c, recent) {
+  const ops = $('#back-ops');
+  if (!ops) return;
+  ops.innerHTML = recent.slice(0, 3).map(r => {
+    const out = r.sender_card_id === c.id;
+    const name = r.type === 'card_purchase' && r.description ? r.description : out ? r.recipient : r.sender;
+    return `<li><span>${esc(name)}</span><b>${out ? '−' + esc(fmt(r.sent_amount, r.sent_currency)) : '+' + esc(fmt(r.received_amount, r.received_currency))}</b></li>`;
+  }).join('') || '<li>Пока пусто</li>';
+  const now = new Date();
+  const { data, error } = await sb.from('receipts')
+    .select('type,sender_card_id,sender_discord_id,recipient_discord_id,sent_amount,description,created_at')
+    .eq('sender_card_id', c.id).gte('created_at', new Date(now.getFullYear(), now.getMonth(), 1).toISOString())
+    .order('created_at', { ascending: false }).limit(1000);
+  if (!ops.isConnected) return; // уже открыта другая карта
+  if (error) console.error(error);
+  const t = error ? null : monthTotals(c, data);
+  $('#back-spent').textContent = t ? fmt(t.spent, c.currency) : '—';
+  $('#back-cash').textContent = !t ? '—' : t.cashback === null ? 'с Platinum' : fmt(t.cashback, c.currency);
+}
+
+// Помечаем наклейки, которые закрывают текст: при наведении на карту они бледнеют.
+function markCovering(card) {
+  const range = document.createRange();
+  const texts = [...card.querySelectorAll('.card-head strong, .brand, .card-level, .bal, .num, .card-foot span, .card-foot small')]
+    .map(el => { range.selectNodeContents(el); return range.getBoundingClientRect(); });
+  card.querySelectorAll('.sticker').forEach(s => {
+    const r = s.getBoundingClientRect(), p = r.width * 0.12; // у картинок прозрачные края
+    s.classList.toggle('over-text', texts.some(t =>
+      t.left < r.right - p && t.right > r.left + p && t.top < r.bottom - p && t.bottom > r.top + p));
+  });
+}
+
+function initFlip(el) {
+  const flip = el.querySelector('.flip'), front = flip.querySelector('.bank-card'), back = flip.querySelector('.card-back');
+  const turn = () => {
+    const on = flip.classList.toggle('flipped');
+    flip.setAttribute('aria-pressed', on);
+    front.setAttribute('aria-hidden', on);
+    back.setAttribute('aria-hidden', !on);
+  };
+  front.onpointerenter = () => markCovering(front);
+  flip.onclick = () => { if (!String(getSelection())) turn(); }; // не мешаем выделять номер
+  flip.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } };
+}
+
 export function renderCardPanel() {
   const el = $('#card-panel'), c = selected();
   $('#level').innerHTML = `Уровень карты: <b>${esc(c?.level || 'Basic')}</b>`;
   if (!c) {
     el.innerHTML = `<p class="empty">У вас пока нет карт. Первая — бесплатно.</p><button class="btn" id="btn-new">Создание карты</button>`;
   } else {
-    el.innerHTML = cardHTML(c) +
-      `<div class="tabs">${cards.map(x => `<button aria-pressed="${x.id === c.id}" data-id="${x.id}">${esc(x.name)} ${CUR[x.currency]}</button>`).join('')}</div>
+    el.innerHTML = `<div class="flip" role="button" tabindex="0" aria-pressed="false" aria-label="Перевернуть карту"><div class="flip-inner">${cardHTML(c)}${backHTML(c)}</div></div>
+       <p class="note flip-hint">Нажмите на карту, чтобы перевернуть</p>
+       <div class="tabs">${cards.map(x => `<button aria-pressed="${x.id === c.id}" data-id="${x.id}">${esc(x.name)} ${CUR[x.currency]}</button>`).join('')}</div>
        <div class="actions"><button class="btn lemon" id="btn-transfer">Перевод</button><button class="btn alt" id="btn-new">Новая карта · 50$</button></div>`;
+    el.querySelector('.card-back').setAttribute('aria-hidden', 'true');
+    initFlip(el);
     el.querySelectorAll('.tabs button').forEach(b => b.onclick = once(() => { current = b.dataset.id; return refresh(false); }));
   }
   $('#btn-new').onclick = openCreate;

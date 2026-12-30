@@ -1,8 +1,8 @@
-import { sb, fmt } from './supabase.js?v=202612300046';
-import { profile, signIn, signOut } from './auth.js?v=202612300046';
-import { loadCards, renderCardPanel, selected, initCreate } from './cards.js?v=202612300046';
-import { initTransfer } from './transfers.js?v=202612300046';
-import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612300046';
+import { sb, fmt } from './supabase.js?v=202612300053';
+import { profile, signIn, signOut } from './auth.js?v=202612300053';
+import { loadCards, renderCardPanel, fillBack, selected, initCreate } from './cards.js?v=202612300053';
+import { initTransfer } from './transfers.js?v=202612300053';
+import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612300053';
 
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g,
@@ -74,6 +74,7 @@ async function renderRecent() {
   const rows = c ? await loadReceipts(c.id, 6) : [];
   if (c?.id !== selected()?.id) return; // пока грузили, выбрали другую карту
   renderTx($('#recent'), rows, c?.id);
+  if (c) await fillBack(c, rows);
 }
 
 export async function refresh(reload = true) {

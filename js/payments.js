@@ -1,6 +1,6 @@
-import { sb, fmt } from './supabase.js?v=202612300046';
-import { signIn } from './auth.js?v=202612300046';
-import { esc, errText, once } from './ui.js?v=202612300046';
+import { sb, fmt, fmtBal } from './supabase.js?v=202612300053';
+import { signIn } from './auth.js?v=202612300053';
+import { esc, errText, once } from './ui.js?v=202612300053';
 
 const STATUS = { pending: 'ожидает оплаты', paid: 'оплачен', failed: 'не прошёл', declined: 'отклонён', expired: 'истёк' };
 const reqId = new URLSearchParams(location.search).get('request');
@@ -19,7 +19,7 @@ export async function initPay() {
   if (!cards?.length) return (root.innerHTML = '<p>У вас нет карт. <a href="./" style="color:var(--lemon)">Создайте карту в JokerBank</a>.</p>');
 
   root.innerHTML = `<p><b>${esc(r.merchant_name)}</b> просит <b>${esc(fmt(r.amount, r.currency))}</b><br><span class="note">${esc(r.description || '')} · заказ ${esc(r.external_ref)}</span></p>
-    <label>Карта<select id="card">${cards.map(c => `<option value="${c.id}">${esc(c.name)} ••${esc(c.number.slice(-4))} — ${esc(fmt(c.balance, c.currency))}</option>`).join('')}</select></label>
+    <label>Карта<select id="card">${cards.map(c => `<option value="${c.id}">${esc(c.name)} ••${esc(c.number.slice(-4))} — ${esc(fmtBal(c.balance, c.currency))}</option>`).join('')}</select></label>
     <p id="quote" class="note"></p>
     <label>PIN карты<input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
     <div class="modal-actions"><button class="btn alt" id="no">Отклонить</button><button class="btn" id="yes">Оплатить</button></div><p id="msg"></p>`;

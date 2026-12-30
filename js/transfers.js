@@ -1,14 +1,14 @@
-import { sb, fmt } from './supabase.js?v=202612300046';
-import { $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612300046';
-import { selected } from './cards.js?v=202612300046';
-import { openReceipt } from './receipts.js?v=202612300046';
+import { sb, fmtBal } from './supabase.js?v=202612300053';
+import { $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612300053';
+import { selected } from './cards.js?v=202612300053';
+import { openReceipt } from './receipts.js?v=202612300053';
 
 export function initTransfer() {
   document.addEventListener('click', e => {
     if (e.target.id !== 'btn-transfer') return;
     const c = selected(); if (!c) return;
     $('#f-transfer').reset();
-    $('#tr-from').textContent = `С карты «${c.name}», доступно ${fmt(c.balance, c.currency)}`;
+    $('#tr-from').textContent = `С карты «${c.name}», доступно ${fmtBal(c.balance, c.currency)}`;
     openModal('m-transfer');
   });
   $('#f-transfer').onsubmit = once(async e => {

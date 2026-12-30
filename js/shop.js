@@ -1,7 +1,7 @@
-import { sb, fmt, CUR } from './supabase.js?v=202612300046';
-import { profile, signIn, signOut } from './auth.js?v=202612300046';
-import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612300046';
-import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612300046';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612300053';
+import { profile, signIn, signOut } from './auth.js?v=202612300053';
+import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612300053';
+import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612300053';
 
 let currentId = null;
 let stickerCatalog = [];
@@ -337,7 +337,7 @@ function renderCashback() {
   const targets = cards.filter(x => x.id !== c.id);
   $('#cashback-panel').innerHTML = `
     <div class="cashback-balance">
-      Накоплено: <b>${fmt(bal, c.currency)}</b>
+      Накоплено: <b>${fmtBal(bal, c.currency)}</b>
     </div>
     ${bal > 0 && targets.length ? `
       <div class="cashback-withdraw">

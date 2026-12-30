@@ -1,6 +1,6 @@
-import { sb, fmt, fmtDate } from './supabase.js?v=202612300046';
-import { esc, $, openModal, once } from './ui.js?v=202612300046';
-import { selected } from './cards.js?v=202612300046';
+import { sb, fmt, fmtDate } from './supabase.js?v=202612300053';
+import { esc, $, openModal, once } from './ui.js?v=202612300053';
+import { selected } from './cards.js?v=202612300053';
 
 const TYPE = { card_transfer: 'Перевод между картами', topup: 'Пополнение от сервиса', payment: 'Оплата сервису', card_purchase: 'Покупка карты' };
 const typeName = r => r.type === 'card_purchase' && r.recipient === 'JokerBank Shop' ? 'Покупка в магазине' : TYPE[r.type];
