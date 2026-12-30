@@ -1,4 +1,4 @@
-import { sb } from './supabase.js?v=202612300046';
+import { sb } from './supabase.js?v=202612300117';
 
 export const signIn = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.href } });
 export const signOut = async () => { await sb.auth.signOut(); location.href = location.pathname; };

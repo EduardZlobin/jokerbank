@@ -166,7 +166,7 @@
   align-items: center;
   gap: 14px;
 }
-#card-panel > .bank-card { margin-bottom: 4px; }
+#card-panel > .flip { margin-bottom: 0; }
 
 /* ---------- табы карт ---------- */
 .tabs {
@@ -362,3 +362,67 @@
   color: #fff;
   box-shadow: 0 0 12px rgba(125,249,255,.35);
 }
+
+/* ===== Наклейка поверх текста: при наведении на карту бледнеет ===== */
+.bank-card .sticker { transition: opacity .2s ease; }
+@media (hover: hover) {
+  .flip .bank-card:hover .sticker.over-text { opacity: .18; }
+}
+
+/* ===== Переворот карты ===== */
+.flip { width: min(100%, 360px); perspective: 1200px; cursor: pointer; border-radius: 18px; transition: transform .25s ease; }
+.flip:hover { transform: translateY(-6px); }
+.flip-inner { position: relative; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.4, .1, .2, 1); }
+.flip.flipped .flip-inner { transform: rotateY(180deg); }
+.flip .bank-card { width: 100%; transform-style: flat; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s .3s, box-shadow .25s ease; }
+.flip .bank-card:hover { transform: none; }
+.flip.flipped .bank-card:not(.card-back), .flip:not(.flipped) .card-back { visibility: hidden; }
+.flip .card-back, .flip .card-back:hover { transform: rotateY(180deg); }
+.flip-hint { padding: 0; font-size: .84rem; }
+
+.flip .card-back {
+  position: absolute; inset: 0;
+  min-height: 0; aspect-ratio: auto; padding: 0;
+  justify-content: flex-start;
+  container-type: inline-size;
+}
+.back-stripe { height: 9.5cqw; margin-top: 5cqw; background: #08070d; flex: none; }
+.bank-card.card-back > .back-sign {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 2cqw;
+  margin: 2.8cqw 5cqw 0; padding: 1cqw 2.4cqw;
+  background: repeating-linear-gradient(0deg, #f7f4ea 0 3px, #e9e4d3 3px 6px);
+  color: #1b1330; border-radius: 4px; flex: none;
+}
+.back-sign > div:first-child { display: flex; flex-direction: column; gap: .4cqw; min-width: 0; }
+.back-cvv { flex: none; text-align: center; padding: .6cqw 2.4cqw; background: #fff; border: 1px solid #1b133055; border-radius: 3px; }
+.bank-card .back-cvv small { display: block; font-size: 2.3cqw; line-height: 1.2; opacity: .7; }
+.back-cvv b { font: italic 700 4.2cqw/1.15 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
+.back-sign i { font: italic 600 4.6cqw/1.3 "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.back-sign > div:first-child > span { font: 600 3cqw/1 ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+.back-cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 5cqw; margin: 3cqw 5cqw 0; font-size: 3.05cqw; line-height: 1.3; }
+.back-cols h4 { margin: 0 0 1.4cqw; font-size: 2.7cqw; letter-spacing: .06em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
+.back-ops ul { list-style: none; margin: 0; padding: 0; }
+.back-ops li { display: flex; justify-content: space-between; gap: 2cqw; padding: 1.05cqw 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.back-ops li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.back-ops li b { white-space: nowrap; }
+.back-sum dl { display: grid; grid-template-columns: auto auto; margin: 0; }
+.back-sum dt, .back-sum dd { margin: 0; padding: 1.05cqw 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); white-space: nowrap; }
+.back-sum dd { text-align: right; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .flip, .flip-inner { transition: none; } }
+
+/* ===== Глазик ===== */
+.mask { display: none; }
+.masked .sec { display: none; }
+.masked .mask { display: inline; }
+.bank-card .bal { display: flex; align-items: center; gap: 8px; }
+.eye { display: grid; place-items: center; width: 32px; height: 32px; margin: -4px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .7; cursor: pointer; position: relative; z-index: 3; }
+.eye:hover { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
+.eye-off { display: none; }
+.masked .eye-off { display: inline; }
+
+/* ===== Заблокированная карта ===== */
+.card-head-left strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.bank-card > .card-head .level-blocked { letter-spacing: .02em; opacity: 1; }
+.bank-card.blocked { filter: grayscale(1) brightness(.72); }
+.blocked-note { margin: -14px 0 22px; text-align: center; }
+.blocked-note a { color: var(--accent); }

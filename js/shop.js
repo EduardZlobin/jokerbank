@@ -1,7 +1,7 @@
-import { sb, fmt, CUR } from './supabase.js?v=202612300046';
-import { profile, signIn, signOut } from './auth.js?v=202612300046';
-import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612300046';
-import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612300046';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612300117';
+import { profile, signIn, signOut } from './auth.js?v=202612300117';
+import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612300117';
+import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612300117';
 
 let currentId = null;
 let stickerCatalog = [];
@@ -9,13 +9,7 @@ let effectCatalog = [];
 
 const sel = () => cards.find(c => c.id === currentId) || cards[0] || null;
 
-async function loadRates() {
-  const { data } = await sb.from('rates_history').select('day,code,value')
-    .order('day', { ascending: false }).limit(5);
-  if (!data?.length) return;
-  $('#rates').innerHTML = data.filter(r => r.day === data[0].day)
-    .map(r => `<span>${esc(r.code)} <b>${Number(r.value).toFixed(2)}</b></span>`).join('');
-}
+import { headerRates } from './rates.js?v=202612300117';
 
 async function loadCatalog() {
   const [st, ef] = await Promise.all([
@@ -49,7 +43,7 @@ function renderCardSelect() {
   if (!cards.find(c => c.id === currentId)) currentId = cards[0].id;
   el.innerHTML = `<div class="tabs">${cards.map(c =>
     `<button aria-pressed="${c.id === currentId}" data-id="${c.id}">
-       ${esc(c.name)} ${CUR[c.currency] || ''} ${c.level === 'Platinum' ? '✦' : ''}
+       ${esc(c.name)} ${CUR[c.currency] || ''} ${c.level === 'Platinum' ? '✦' : ''}${c.blocked ? ' 🔒' : ''}
      </button>`).join('')}</div>`;
   el.querySelectorAll('.tabs button').forEach(b => {
     b.onclick = () => { currentId = b.dataset.id; renderAll(); };
@@ -337,7 +331,7 @@ function renderCashback() {
   const targets = cards.filter(x => x.id !== c.id);
   $('#cashback-panel').innerHTML = `
     <div class="cashback-balance">
-      Накоплено: <b>${fmt(bal, c.currency)}</b>
+      Накоплено: <b>${fmtBal(bal, c.currency)}</b>
     </div>
     ${bal > 0 && targets.length ? `
       <div class="cashback-withdraw">
@@ -368,6 +362,7 @@ function renderAll() {
   renderCardSelect();
   document.querySelectorAll('.shop-section').forEach(s => { s.hidden = !cards.length; });
   if (!cards.length) return;
+  $('#shop-blocked').hidden = !sel().blocked;
   renderColors();
   renderNumber();
   renderStickers();
@@ -383,7 +378,7 @@ async function refreshShop() {
 
 export async function initShop() {
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
-  loadRates();
+  headerRates();
   const p = await profile();
   $('#shop-guest').hidden = !!p;
   $('#shop-app').hidden = !p;

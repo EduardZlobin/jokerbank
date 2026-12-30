@@ -1,8 +1,10 @@
-import { sb, fmt } from './supabase.js?v=202612300046';
-import { profile, signIn, signOut } from './auth.js?v=202612300046';
-import { loadCards, renderCardPanel, selected, initCreate } from './cards.js?v=202612300046';
-import { initTransfer } from './transfers.js?v=202612300046';
-import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612300046';
+import { sb, fmt } from './supabase.js?v=202612300117';
+import { profile, signIn, signOut } from './auth.js?v=202612300117';
+import { loadCards, renderCardPanel, fillBack, selected, initCreate } from './cards.js?v=202612300117';
+import { initTransfer } from './transfers.js?v=202612300117';
+import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612300117';
+
+import { loadAchievements, renderAchievements } from './achievements.js?v=202612300117';
 
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g,
@@ -12,7 +14,7 @@ export const closeModal = id => document.getElementById(id).close();
 
 const ERR = {
   bad_pin: 'Неверный PIN',
-  locked: 'Карта заблокирована на 15 минут из-за неверных PIN',
+  locked: 'Неверный PIN введён слишком много раз, попробуйте через 15 минут',
   insufficient_funds: 'Недостаточно средств',
   recipient_not_found: 'Карта получателя не найдена',
   same_card: 'Нельзя переводить на ту же карту',
@@ -21,10 +23,14 @@ const ERR = {
   bad_name: 'Название и имя: от 1 до 32 символов',
   pay_card_required: 'Нужна карта для оплаты 50$',
   rates_unavailable: 'Курсы ещё не загружены',
+  card_blocked: 'Карта заблокирована. Разблокируйте её в кабинете',
   expired: 'Запрос истёк',
   not_pending: 'Запрос уже обработан',
   card_not_found: 'Карта не найдена',
   not_authenticated: 'Войдите в аккаунт',
+  achievement_not_found: 'Ачивка не найдена',
+  achievement_not_earned: 'Ачивка ещё не выполнена',
+  already_claimed: 'Награда уже получена',
   // shop
   bad_color: 'Неизвестный цвет',
   same_color: 'У карты уже этот цвет',
@@ -74,25 +80,21 @@ async function renderRecent() {
   const rows = c ? await loadReceipts(c.id, 6) : [];
   if (c?.id !== selected()?.id) return; // пока грузили, выбрали другую карту
   renderTx($('#recent'), rows, c?.id);
+  if (c) await fillBack(c, rows);
 }
 
 export async function refresh(reload = true) {
   if (reload) await loadCards();
   renderCardPanel();
-  await renderRecent();
+  renderAchievements();
+  await Promise.all([renderRecent(), reload && loadAchievements()]);
 }
 
-async function loadRates() {
-  const { data } = await sb.from('rates_history').select('day,code,value')
-    .order('day', { ascending: false }).limit(5);
-  if (!data?.length) return;
-  $('#rates').innerHTML = data.filter(r => r.day === data[0].day)
-    .map(r => `<span>${esc(r.code)} <b>${Number(r.value).toFixed(2)}</b></span>`).join('');
-}
+import { headerRates } from './rates.js?v=202612300117';
 
 export async function boot() {
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
-  loadRates();
+  headerRates();
   const p = await profile();
   $('#guest').hidden = !!p;
   $('#cabinet').hidden = !p;

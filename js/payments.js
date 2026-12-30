@@ -1,6 +1,6 @@
-import { sb, fmt } from './supabase.js?v=202612300046';
-import { signIn } from './auth.js?v=202612300046';
-import { esc, errText, once } from './ui.js?v=202612300046';
+import { sb, fmt, fmtBal } from './supabase.js?v=202612300117';
+import { signIn } from './auth.js?v=202612300117';
+import { esc, errText, once } from './ui.js?v=202612300117';
 
 const STATUS = { pending: 'ожидает оплаты', paid: 'оплачен', failed: 'не прошёл', declined: 'отклонён', expired: 'истёк' };
 const reqId = new URLSearchParams(location.search).get('request');
@@ -15,11 +15,13 @@ export async function initPay() {
   const { data: r } = await sb.from('payment_requests').select('*').eq('id', reqId).maybeSingle();
   if (!r) return (root.textContent = 'Запрос не найден или адресован другому аккаунту.');
   if (r.status !== 'pending') return (root.innerHTML = `<p>Статус запроса: <b>${esc(STATUS[r.status] || r.status)}</b>${r.receipt_id ? ', чек ' + esc(r.receipt_id) : ''}.</p>`);
-  const { data: cards } = await sb.from('cards').select('id,name,number,currency,balance');
+  const { data: cards } = await sb.from('cards').select('id,name,number,currency,balance,blocked').order('created_at');
   if (!cards?.length) return (root.innerHTML = '<p>У вас нет карт. <a href="./" style="color:var(--lemon)">Создайте карту в JokerBank</a>.</p>');
 
+  if (cards.every(c => c.blocked)) return (root.innerHTML = '<p>Все ваши карты заблокированы. <a href="./">Разблокируйте карту в кабинете</a> и обновите эту страницу.</p>');
+
   root.innerHTML = `<p><b>${esc(r.merchant_name)}</b> просит <b>${esc(fmt(r.amount, r.currency))}</b><br><span class="note">${esc(r.description || '')} · заказ ${esc(r.external_ref)}</span></p>
-    <label>Карта<select id="card">${cards.map(c => `<option value="${c.id}">${esc(c.name)} ••${esc(c.number.slice(-4))} — ${esc(fmt(c.balance, c.currency))}</option>`).join('')}</select></label>
+    <label>Карта<select id="card">${cards.map(c => `<option value="${c.id}" ${c.blocked ? 'disabled' : ''}>${c.blocked ? '🔒 ' : ''}${esc(c.name)} ••${esc(c.number.slice(-4))} — ${esc(fmtBal(c.balance, c.currency))}</option>`).join('')}</select></label>
     <p id="quote" class="note"></p>
     <label>PIN карты<input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
     <div class="modal-actions"><button class="btn alt" id="no">Отклонить</button><button class="btn" id="yes">Оплатить</button></div><p id="msg"></p>`;

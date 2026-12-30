@@ -1,0 +1,82 @@
+/* =========================================================
+   JokerBank — rates.css: страница курсов валют
+   ========================================================= */
+.btn.nav { padding: 8px 12px; font-size: .82rem; text-decoration: none; }
+.me { flex-wrap: wrap; }
+
+.panel, .cur-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .012));
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+}
+.panel { padding: 24px; box-shadow: var(--card-shadow); scroll-margin-top: 80px; }
+
+/* ---------- конвертер ---------- */
+.converter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.rate-small { color: var(--muted); }
+.rate-big { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 700; line-height: 1.15; letter-spacing: -.03em; margin-bottom: 6px; }
+.fields { display: grid; gap: 8px; justify-items: center; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; width: 100%; }
+.field input, .field select { margin: 0; min-width: 0; }
+.field input { font-weight: 600; font-variant-numeric: tabular-nums; }
+#swap { padding: 8px 16px; font-size: 1.1rem; }
+.fields .note { margin: 4px 0 0; justify-self: start; }
+
+/* ---------- график ---------- */
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 28px 0 12px; }
+.chart-head h3 { margin: 0; font-size: 1.05rem; }
+.periods { display: flex; gap: 6px; }
+.periods button {
+  background: var(--glass); border: 1px solid var(--glass-border); border-radius: 999px;
+  color: var(--muted); font: inherit; font-size: .82rem; padding: 6px 14px; cursor: pointer;
+}
+.periods button:hover { color: var(--paper); }
+.periods button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.chart { position: relative; }
+.chart svg { display: block; touch-action: pan-y; }
+.line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { fill: var(--accent); stroke: var(--ink2); stroke-width: 2; }
+.gridline { stroke: rgba(255, 255, 255, .08); }
+.cross { stroke: rgba(255, 255, 255, .35); }
+.tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tip {
+  position: absolute; pointer-events: none; display: grid; white-space: nowrap;
+  background: #1b1b26; border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; padding: 7px 12px; font-size: .8rem;
+}
+.tip b { font-size: .98rem; }
+.tip span { color: var(--muted); }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.stats dt { color: var(--muted); font-size: .8rem; }
+.stats dd { margin: 0; font-weight: 600; }
+.delta { color: var(--muted); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.stats .delta { font-size: inherit; }
+.delta.up { color: var(--good); }
+.delta.down { color: var(--bad); }
+
+details summary { cursor: pointer; color: var(--accent); }
+details table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .9rem; }
+details th { text-align: left; color: var(--muted); font-weight: 400; }
+details th, details td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+details :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- карточки валют ---------- */
+main > div > h2.cards-title { margin: 36px 0 4px; }
+#cards-note { margin: 0 0 16px; }
+.currency-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.cur-card { display: grid; gap: 6px; padding: 16px 18px; color: var(--paper); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s ease; }
+.cur-card:hover, .cur-card[aria-pressed="true"] { border-color: var(--accent); }
+.cur-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 600; }
+.cur-top i { font-style: normal; color: var(--accent); }
+.cur-rate { color: var(--muted); font-size: .9rem; }
+.cur-rate b { color: var(--paper); }
+.cur-card svg { width: 100%; height: auto; margin-top: 4px; }
+
+@media (min-width: 1100px) { .currency-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); } .cur-card { padding: 14px; } }
+@media (max-width: 860px) { .converter { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 640px) {
+  .panel { padding: 18px; }
+  .field { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  header .rates:empty { display: none; }
+}
