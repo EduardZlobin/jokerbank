@@ -99,19 +99,21 @@
 }
 
 /* верхний ряд: название карты + компания под ним */
-.bank-card > .row:first-child {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 2px;
+.bank-card > .card-head { align-items: flex-start; }
+.card-head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bank-card .card-level {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
 }
-.bank-card > .row:first-child strong {
+.bank-card > .card-head strong {
   font-size: 1.02rem;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
-.bank-card > .row:first-child span {
+.bank-card > .card-head span {
   font-size: 0.64rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -140,10 +142,10 @@
 }
 
 /* нижний ряд */
-.bank-card > .row:last-child {
+.bank-card > .card-foot {
   align-items: flex-end;
 }
-.bank-card > .row:last-child span {
+.bank-card > .card-foot span {
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -272,10 +274,10 @@
 }
 
 @media (max-width: 420px) {
-  .bank-card { padding: 18px; border-radius: 16px; }
+  .bank-card { padding: 18px; border-radius: 16px; min-height: 0; }
   .bank-card .bal { font-size: 1.35rem; }
-  .bank-card .num { font-size: 0.9rem; letter-spacing: 0.08em; }
-  .bank-card > .row:first-child strong { font-size: 0.95rem; }
+  .bank-card .num { font-size: clamp(0.78rem, 3.7vw, 0.9rem); letter-spacing: 0.05em; }
+  .bank-card > .card-head strong { font-size: 0.95rem; }
 }
 
 /* ===== Новые цвета ===== */
@@ -351,7 +353,8 @@
 }
 
 /* ===== Платиновый бейдж уровня ===== */
-.card-level.level-platinum {
+.bank-card .card-level.level-platinum {
+  opacity: 1;
   background: linear-gradient(90deg, rgba(125,249,255,.35), rgba(179,123,255,.35));
   border-color: rgba(255,255,255,.35);
   color: #fff;

@@ -35,6 +35,7 @@ const ERR = {
   sticker_limit: 'Достигнут лимит наклеек на этой карте',
   bad_index: 'Некорректный индекс',
   already_platinum: 'Карта уже Platinum',
+  number_taken: 'Такой номер карты уже занят',
   bad_number_length: 'Номер должен быть 16-значным',
   effect_not_found: 'Эффект не найден',
   platinum_required: 'Нужен статус Platinum',
@@ -43,6 +44,19 @@ const ERR = {
   insufficient_cashback: 'Недостаточно кешбека'
 };
 export const errText = e => ERR[e?.message || e] || String(e?.message || e);
+
+// Пока запрос идёт, повторный клик или Enter не отправляет его второй раз.
+export const once = fn => {
+  let busy = false;
+  return async (...a) => {
+    a[0]?.preventDefault?.();
+    if (busy) return;
+    busy = true;
+    try { return await fn(...a); }
+    catch (e) { console.error(e); toast(errText(e), true); }
+    finally { busy = false; }
+  };
+};
 
 export function toast(msg, bad) {
   const t = Object.assign(document.createElement('div'), {
@@ -56,7 +70,9 @@ export function toast(msg, bad) {
 
 async function renderRecent() {
   const c = selected();
-  renderTx($('#recent'), c ? await loadReceipts(c.id, 6) : [], c?.id);
+  const rows = c ? await loadReceipts(c.id, 6) : [];
+  if (c?.id !== selected()?.id) return; // пока грузили, выбрали другую карту
+  renderTx($('#recent'), rows, c?.id);
 }
 
 export async function refresh(reload = true) {
@@ -88,5 +104,6 @@ export async function boot() {
   </div>`;
   $('#logout').onclick = signOut;
   initCreate(); initTransfer(); initReceipts();
-  await refresh(true);
+  try { await refresh(true); }
+  catch (e) { console.error(e); toast('Не удалось загрузить карты. Обновите страницу.', true); }
 }
