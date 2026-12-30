@@ -1,7 +1,7 @@
-import { sb, fmt } from './supabase.js';
-import { $, openModal, closeModal, toast, errText, refresh, once } from './ui.js';
-import { selected } from './cards.js';
-import { openReceipt } from './receipts.js';
+import { sb, fmt } from './supabase.js?v=202612300046';
+import { $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612300046';
+import { selected } from './cards.js?v=202612300046';
+import { openReceipt } from './receipts.js?v=202612300046';
 
 export function initTransfer() {
   document.addEventListener('click', e => {

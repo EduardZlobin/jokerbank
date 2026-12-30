@@ -1,8 +1,8 @@
-import { sb, fmt } from './supabase.js';
-import { profile, signIn, signOut } from './auth.js';
-import { loadCards, renderCardPanel, selected, initCreate } from './cards.js';
-import { initTransfer } from './transfers.js';
-import { loadReceipts, renderTx, initReceipts } from './receipts.js';
+import { sb, fmt } from './supabase.js?v=202612300046';
+import { profile, signIn, signOut } from './auth.js?v=202612300046';
+import { loadCards, renderCardPanel, selected, initCreate } from './cards.js?v=202612300046';
+import { initTransfer } from './transfers.js?v=202612300046';
+import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612300046';
 
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g,

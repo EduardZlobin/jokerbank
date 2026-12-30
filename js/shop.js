@@ -1,7 +1,7 @@
-import { sb, fmt, CUR } from './supabase.js';
-import { profile, signIn, signOut } from './auth.js';
-import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js';
-import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js';
+import { sb, fmt, CUR } from './supabase.js?v=202612300046';
+import { profile, signIn, signOut } from './auth.js?v=202612300046';
+import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612300046';
+import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612300046';
 
 let currentId = null;
 let stickerCatalog = [];
