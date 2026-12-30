@@ -1,7 +1,7 @@
-import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301242';
-import { profile, signIn, signOut } from './auth.js?v=202612301242';
-import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612301242';
-import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612301242';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301254';
+import { profile, signIn, signOut } from './auth.js?v=202612301254';
+import { esc, $, openModal, closeModal, toast, errText, once } from './ui.js?v=202612301254';
+import { cards, loadCards, cardHTML, isImg, stickerFace, stickerStyle } from './cards.js?v=202612301254';
 
 let currentId = null;
 let stickerCatalog = [];
@@ -9,7 +9,7 @@ let effectCatalog = [];
 
 const sel = () => cards.find(c => c.id === currentId) || cards[0] || null;
 
-import { headerRates } from './rates.js?v=202612301242';
+import { headerRates } from './rates.js?v=202612301254';
 
 async function loadCatalog() {
   const [st, ef] = await Promise.all([

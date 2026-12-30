@@ -1,93 +1,13 @@
 /* =========================================================
    JokerBank — classic.css
    Вид старого прототипа для кабинета, курсов и страницы оплаты.
-   Подключается после остальных стилей. Магазин его не подключает,
+   Подключается после остальных стилей. Шапка и фон лежат в header.css.
+   Магазин этот файл не подключает,
    а карта (.bank-card), строки операций и чеки здесь не меняются.
    ========================================================= */
 
-/* ---------- фон: слои, плавающие пятна, частицы ---------- */
-body::before, body::after { z-index: -1; }
-body::before {
-  background:
-    radial-gradient(circle at 20% 80%, rgba(125, 249, 255, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(179, 123, 255, 0.04) 0%, transparent 50%),
-    radial-gradient(circle at 40% 40%, rgba(106, 17, 203, 0.03) 0%, transparent 50%),
-    linear-gradient(125deg, rgba(15, 15, 20, 0.9) 0%, rgba(10, 10, 20, 0.7) 100%);
-}
-body::after {
-  background:
-    radial-gradient(ellipse at bottom, rgba(27, 27, 42, 0.4) 0%, transparent 70%),
-    radial-gradient(ellipse at top, rgba(65, 15, 90, 0.2) 0%, transparent 70%);
-  opacity: 0.6;
-  animation: none;
-}
-.floating-shapes { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.shape { position: absolute; border-radius: 50%; filter: blur(40px); opacity: 0.06; animation: floatShape 20s infinite linear; }
-.shape-1 { width: 300px; height: 300px; background: rgb(125, 249, 255); top: 10%; left: 10%; animation-duration: 25s; }
-.shape-2 { width: 400px; height: 400px; background: rgb(179, 123, 255); top: 60%; left: 70%; animation-duration: 30s; animation-delay: -10s; }
-.shape-3 { width: 200px; height: 200px; background: rgb(106, 17, 203); top: 80%; left: 20%; animation-delay: -5s; }
-@keyframes floatShape {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(50px, 50px); }
-  50% { transform: translate(100px, 0); }
-  75% { transform: translate(50px, -50px); }
-}
-#particles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.8; }
-
-/* ---------- шапка ---------- */
-.top {
-  position: relative;
-  gap: 18px;
-  width: min(1200px, 100%);
-  margin: 0 auto;
-  padding: 40px 24px 0;
-  background: none;
-  border: 0;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.logo { display: flex; align-items: center; gap: 14px; letter-spacing: 0; }
-.logo:hover { opacity: 1; }
-.logo .logo-mark {
-  flex: none;
-  width: 64px; height: 64px;
-  display: grid; place-items: center;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2)) border-box;
-  box-shadow: 0 6px 18px rgba(119, 17, 255, 0.12), inset 0 -6px 18px rgba(255, 255, 255, 0.04);
-  transform: rotate(-8deg);
-  transition: transform 0.3s ease;
-}
-.logo:hover .logo-mark { transform: rotate(-8deg) scale(1.05); }
-.logo:active .logo-mark { transform: rotate(-6deg) scale(0.98); }
-.logo-mark svg { width: 40px; height: 40px; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6)); }
-.logo .logo-text { background: none; color: var(--paper); font-size: 18px; line-height: 1.4; letter-spacing: 0.6px; }
-.logo .logo-text small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
-
-.site-nav { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.site-nav a {
-  padding: 10px 14px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-.site-nav a:hover { color: var(--accent); }
-.site-nav a[aria-current] { background: var(--glass); border-color: var(--glass-border); color: var(--accent); }
-
-.top .rates { order: 1; flex: 1 0 100%; }
-.top .rates:empty { display: none; }
-.rates .rate, .rates select { border-radius: 10px; }
-.me img { border-radius: 10px; }
-
 /* ---------- основа ---------- */
-main { padding-top: 40px; }
 h2 { font-size: 24px; font-weight: 600; margin-bottom: 20px; letter-spacing: 0; line-height: 1.3; }
-footer { border: 0; font-size: 13px; padding-bottom: 32px; }
 .toast { border-radius: 10px; }
 
 .btn { border-radius: 10px; padding: 13px 24px; }
@@ -325,16 +245,11 @@ dialog:not(#m-receipt, #m-history) .modal-actions .btn.alt { flex: 1; }
   #cabinet .grid > .tx-section { margin-top: 0; }
 }
 @media (max-width: 640px) {
-  .top { padding: 20px 16px 0; }
-  .logo .logo-mark { width: 52px; height: 52px; }
-  .site-nav { order: 1; flex: 1 0 100%; gap: 6px; margin: 0; }
-  .site-nav a { flex: 1; padding-inline: 6px; text-align: center; }
-  main { padding-top: 24px; }
   .card-display { min-height: 330px; padding: 36px 16px; }
   .hero, #pay, dialog:not(#m-receipt, #m-history) { padding: 26px 20px; }
   .action-btn { font-size: 13px; }
   .ach-list { gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shape, .card-title, .main-card-container > .flip, .hero { animation: none; }
+  .card-title, .main-card-container > .flip, .hero { animation: none; }
 }
