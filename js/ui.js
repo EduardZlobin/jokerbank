@@ -4,6 +4,8 @@ import { loadCards, renderCardPanel, selected, initCreate } from './cards.js?v=2
 import { initTransfer } from './transfers.js?v=202612300046';
 import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612300046';
 
+import { loadAchievements, renderAchievements } from './achievements.js?v=202612300046';
+
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,6 +27,9 @@ const ERR = {
   not_pending: 'Запрос уже обработан',
   card_not_found: 'Карта не найдена',
   not_authenticated: 'Войдите в аккаунт',
+  achievement_not_found: 'Ачивка не найдена',
+  achievement_not_earned: 'Ачивка ещё не выполнена',
+  already_claimed: 'Награда уже получена',
   // shop
   bad_color: 'Неизвестный цвет',
   same_color: 'У карты уже этот цвет',
@@ -79,7 +84,8 @@ async function renderRecent() {
 export async function refresh(reload = true) {
   if (reload) await loadCards();
   renderCardPanel();
-  await renderRecent();
+  renderAchievements();
+  await Promise.all([renderRecent(), reload && loadAchievements()]);
 }
 
 async function loadRates() {
