@@ -1,7 +1,8 @@
 import { sb, fmt } from './supabase.js';
 import { signIn } from './auth.js';
-import { esc, errText } from './ui.js';
+import { esc, errText, once } from './ui.js';
 
+const STATUS = { pending: 'ожидает оплаты', paid: 'оплачен', failed: 'не прошёл', declined: 'отклонён', expired: 'истёк' };
 const reqId = new URLSearchParams(location.search).get('request');
 
 export async function initPay() {
@@ -13,7 +14,7 @@ export async function initPay() {
   }
   const { data: r } = await sb.from('payment_requests').select('*').eq('id', reqId).maybeSingle();
   if (!r) return (root.textContent = 'Запрос не найден или адресован другому аккаунту.');
-  if (r.status !== 'pending') return (root.innerHTML = `<p>Статус запроса: <b>${esc(r.status)}</b>${r.receipt_id ? ', чек ' + esc(r.receipt_id) : ''}.</p>`);
+  if (r.status !== 'pending') return (root.innerHTML = `<p>Статус запроса: <b>${esc(STATUS[r.status] || r.status)}</b>${r.receipt_id ? ', чек ' + esc(r.receipt_id) : ''}.</p>`);
   const { data: cards } = await sb.from('cards').select('id,name,number,currency,balance');
   if (!cards?.length) return (root.innerHTML = '<p>У вас нет карт. <a href="./" style="color:var(--lemon)">Создайте карту в JokerBank</a>.</p>');
 
@@ -24,15 +25,27 @@ export async function initPay() {
     <div class="modal-actions"><button class="btn alt" id="no">Отклонить</button><button class="btn" id="yes">Оплатить</button></div><p id="msg"></p>`;
   const $ = s => document.querySelector(s);
   const quote = async () => {
-    const { data } = await sb.rpc('quote_amount', { p_card: $('#card').value, p_currency: r.currency, p_amount: r.amount });
-    if (data) $('#quote').textContent = `Спишется: ${fmt(data.sent, data.currency)}` +
+    const card = $('#card').value;
+    $('#quote').textContent = '';
+    const { data } = await sb.rpc('quote_amount', { p_card: card, p_currency: r.currency, p_amount: r.amount });
+    if (data && $('#card')?.value === card) $('#quote').textContent = `Спишется: ${fmt(data.sent, data.currency)}` +
       (data.fee_percent ? ` (комиссия ${data.fee_percent}% = ${fmt(data.fee, data.currency)}, курс ${Number(data.rate).toFixed(4)})` : ' (без комиссии)');
   };
   $('#card').onchange = quote; quote();
-  $('#yes').onclick = async () => {
+  const act = once(async pay => pay ? doPay() : doDecline());
+  const doPay = async () => {
     const { data, error } = await sb.rpc('payment_pay', { p_request: r.id, p_card: $('#card').value, p_pin: $('#pin').value });
-    if (error || !data?.ok) $('#msg').textContent = errText(error || data.error);
+    // запрос закрыт на стороне банка, повторить оплату по нему уже нельзя
+    if (data?.status === 'failed' || ['expired', 'not_pending'].includes(data?.error))
+      root.innerHTML = `<p>Оплата не прошла: ${esc(errText(data.error))}. Вернитесь на сайт и создайте новый платёж.</p>`;
+    else if (error || !data?.ok) $('#msg').textContent = errText(error || data.error);
     else root.innerHTML = `<p>Оплачено. Чек <b>${esc(data.receipt_id)}</b>. Можно вернуться на сайт.</p>`;
   };
-  $('#no').onclick = async () => { await sb.rpc('payment_decline', { p_request: r.id }); root.innerHTML = '<p>Платёж отклонён.</p>'; };
+  const doDecline = async () => {
+    const { data, error } = await sb.rpc('payment_decline', { p_request: r.id });
+    if (error) $('#msg').textContent = errText(error);
+    else root.innerHTML = data?.ok ? '<p>Платёж отклонён.</p>' : '<p>Запрос уже обработан или истёк.</p>';
+  };
+  $('#yes').onclick = () => act(true);
+  $('#no').onclick = () => act(false);
 }
