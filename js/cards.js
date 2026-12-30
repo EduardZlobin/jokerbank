@@ -1,5 +1,5 @@
-import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612300127';
-import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612300127';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301254';
+import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612301254';
 
 export let cards = [];
 export let current = null;
@@ -161,20 +161,57 @@ function openBlock() {
   openModal('m-block');
 }
 
+// Соседняя карта, выглядывающая сбоку. С клавиатуры карты листаются стрелками под блоком.
+const sideCard = (side, c) => `<div class="side-card ${side}-card ${c ? 'c-' + esc(c.color) : 'empty-side'}" aria-hidden="true"></div>`;
+
 export function renderCardPanel() {
   const el = $('#card-panel'), c = selected();
   $('#level').innerHTML = `Уровень карты: <b>${esc(c?.level || 'Basic')}</b>`;
   if (!c) {
-    el.innerHTML = `<p class="empty">У вас пока нет карт. Первая — бесплатно.</p><button class="btn" id="btn-new">Создание карты</button>`;
+    el.innerHTML = `<div class="card-display"><div class="no-card"><h3>Оформите новую карту</h3><p class="empty">У вас пока нет карт. Первая — бесплатно.</p><button class="btn" id="btn-new">Создание карты</button></div></div>`;
   } else {
-    el.innerHTML = `<div class="flip"><div class="flip-inner">${cardHTML(c, { eye: true })}${backHTML(c)}</div></div>
-       <button type="button" class="link flip-hint" id="btn-flip" aria-pressed="false">Перевернуть карту</button>
-       <div class="tabs">${cards.map(x => `<button aria-pressed="${x.id === c.id}" data-id="${x.id}">${x.blocked ? '🔒 ' : ''}${esc(x.name)} ${CUR[x.currency]}</button>`).join('')}</div>
-       <div class="actions"><button class="btn lemon" id="btn-transfer" ${c.blocked ? 'disabled title="Карта заблокирована"' : ''}>Перевод</button><button class="btn alt" id="btn-block">${c.blocked ? 'Разблокировать' : 'Заблокировать'}</button><button class="btn alt" id="btn-new">Новая карта · 50$</button></div>`;
+    const i = cards.indexOf(c), many = cards.length > 1;
+    const near = step => cards[(i + step + cards.length) % cards.length];
+    const focused = el.contains(document.activeElement) && document.activeElement.id;
+    el.innerHTML = `<div class="card-display"><div class="cards-container">
+        ${sideCard('left', many && near(-1))}
+        <div class="main-card-container">
+          <div class="card-title" aria-hidden="true">${esc(c.name)}</div>
+          <div class="flip"><div class="flip-inner">${cardHTML(c, { eye: true })}${backHTML(c)}</div></div>
+        </div>
+        ${sideCard('right', many && near(1))}
+      </div></div>
+      <div class="card-controls">
+        <div class="card-actions">
+          <button class="action-btn" id="btn-transfer" ${c.blocked ? 'disabled title="Карта заблокирована"' : ''}>Перевод</button>
+          <button class="action-btn" id="btn-block">${c.blocked ? 'Разблокировать' : 'Заблокировать'}</button>
+          <button class="action-btn" id="btn-flip" aria-pressed="false">Перевернуть</button>
+        </div>
+        <div class="card-navigation">
+          <button class="nav-btn" id="btn-prev" aria-label="Предыдущая карта" ${many ? '' : 'disabled'}>‹</button>
+          <div class="nav-info">
+            <div class="card-name-display">${c.blocked ? '🔒 ' : ''}${esc(c.name)} ${CUR[c.currency]}</div>
+            <div class="card-counter">${i + 1} из ${cards.length}</div>
+            <button class="add-card-link" id="btn-new">Новая карта · 50$</button>
+          </div>
+          <button class="nav-btn" id="btn-next" aria-label="Следующая карта" ${many ? '' : 'disabled'}>›</button>
+        </div>
+      </div>`;
     el.querySelector('.card-back').setAttribute('aria-hidden', 'true');
     initFlip(el);
     $('#btn-block').onclick = openBlock;
-    el.querySelectorAll('.tabs button').forEach(b => b.onclick = once(() => { current = b.dataset.id; return refresh(false); }));
+    // без once: карты можно листать, не дожидаясь загрузки операций
+    const go = step => () => {
+      current = near(step).id;
+      refresh(false).catch(e => { console.error(e); toast(errText(e), true); });
+    };
+    $('#btn-prev').onclick = go(-1);
+    $('#btn-next').onclick = go(1);
+    if (many) {
+      el.querySelector('.left-card').onclick = go(-1);
+      el.querySelector('.right-card').onclick = go(1);
+    }
+    if (focused) document.getElementById(focused)?.focus();
   }
   $('#btn-new').onclick = openCreate;
 }

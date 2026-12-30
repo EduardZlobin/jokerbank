@@ -1,10 +1,10 @@
-import { sb, fmt } from './supabase.js?v=202612300127';
-import { profile, signIn, signOut } from './auth.js?v=202612300127';
-import { loadCards, renderCardPanel, fillBack, selected, initCreate } from './cards.js?v=202612300127';
-import { initTransfer } from './transfers.js?v=202612300127';
-import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612300127';
+import { sb, fmt } from './supabase.js?v=202612301254';
+import { profile, signIn, signOut } from './auth.js?v=202612301254';
+import { loadCards, renderCardPanel, fillBack, selected, initCreate } from './cards.js?v=202612301254';
+import { initTransfer } from './transfers.js?v=202612301254';
+import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612301254';
 
-import { loadAchievements, renderAchievements } from './achievements.js?v=202612300127';
+import { loadAchievements, renderAchievements } from './achievements.js?v=202612301254';
 
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g,
@@ -90,7 +90,7 @@ export async function refresh(reload = true) {
   await Promise.all([renderRecent(), reload && loadAchievements()]);
 }
 
-import { headerRates } from './rates.js?v=202612300127';
+import { headerRates } from './rates.js?v=202612301254';
 
 export async function boot() {
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
@@ -102,7 +102,6 @@ export async function boot() {
   $('#user').innerHTML = `<div class="me">
     ${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : ''}
     <span>${esc(p.username)}</span>
-    <a class="btn alt" href="shop.html" style="padding:8px 12px;font-size:.82rem">Магазин</a>
     <button class="link" id="logout">Выйти</button>
   </div>`;
   $('#logout').onclick = signOut;
