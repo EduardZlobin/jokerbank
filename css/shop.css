@@ -206,3 +206,38 @@
   .sticker-shop { grid-template-columns: repeat(2, 1fr); }
   .effect-preview { width: 100px; height: 62px; }
 }
+
+/* ---- расположение ---- */
+.layout-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+.layout-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 14px 10px; border-radius: 14px;
+  background: rgba(255,255,255,.03); border: 1px solid var(--glass-border);
+}
+.layout-tile.active { border-color: var(--accent); }
+.layout-mini { width: 170px; height: 108px; pointer-events: none; }
+.layout-mini .bank-card { width: 340px; min-height: 214px; transform: scale(.5); transform-origin: 0 0; box-shadow: none; }
+
+/* ---- инвентарь и улучшение ---- */
+.shop-section h3.shop-sub { margin-top: 28px; }
+#inventory .btn, #sticker-shop .btn { padding: 11px 12px; font-size: .84rem; }
+#inventory .btn { width: 100%; padding-inline: 4px; font-size: .8rem; white-space: nowrap; }
+#inventory .btn:first-of-type { margin-top: auto; }
+.sticker-name { text-align: center; line-height: 1.25; }
+.empty-inv { grid-column: 1 / -1; margin: 0; }
+.odds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin-top: 14px; }
+.odds > span { display: flex; align-items: center; gap: 8px; }
+.odds img { width: 30px; height: 30px; }
+.odds em { flex: 1; font-style: normal; color: var(--paper); line-height: 1.2; }
+.prize { display: grid; justify-items: center; gap: 14px; padding: 24px 0 8px; font-size: 1.15rem; }
+.prize img { width: 150px; height: 150px; filter: drop-shadow(0 0 28px rgba(179,123,255,.55)); }
+dialog[open] .prize img { animation: prizeIn .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes prizeIn { from { opacity: 0; transform: scale(.2) rotate(-40deg); } }
+@media (prefers-reduced-motion: reduce) { dialog[open] .prize img { animation: none; } }
+@media (max-width: 640px) {
+  .layout-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .layout-tile { padding: 12px 6px; }
+  .layout-tile .btn { padding: 11px 10px; font-size: .84rem; }
+  .layout-mini { width: 129px; height: 82px; }
+  .layout-mini .bank-card { transform: scale(.38); }
+}

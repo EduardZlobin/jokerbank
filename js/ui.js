@@ -1,10 +1,10 @@
-import { sb, fmt } from './supabase.js?v=202612301254';
-import { profile, signIn, signOut } from './auth.js?v=202612301254';
-import { loadCards, renderCardPanel, fillBack, selected, initCreate } from './cards.js?v=202612301254';
-import { initTransfer } from './transfers.js?v=202612301254';
-import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612301254';
+import { sb, fmt } from './supabase.js?v=202612301321';
+import { profile, signIn, signOut } from './auth.js?v=202612301321';
+import { loadCards, renderCardPanel, fillBack, selected, initCreate } from './cards.js?v=202612301321';
+import { initTransfer } from './transfers.js?v=202612301321';
+import { loadReceipts, renderTx, initReceipts } from './receipts.js?v=202612301321';
 
-import { loadAchievements, renderAchievements } from './achievements.js?v=202612301254';
+import { loadAchievements, renderAchievements } from './achievements.js?v=202612301321';
 
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g,
@@ -31,7 +31,13 @@ const ERR = {
   achievement_not_found: 'Ачивка не найдена',
   achievement_not_earned: 'Ачивка ещё не выполнена',
   already_claimed: 'Награда уже получена',
+  max_level: 'У карты уже максимальный уровень',
+  level_not_ready: 'Условия уровня ещё не выполнены',
   // shop
+  not_in_inventory: 'Этой наклейки нет в инвентаре',
+  not_upgradable: 'Эту наклейку нельзя улучшить',
+  layout_not_found: 'Расположение не найдено',
+  layout_not_owned: 'Расположение ещё не куплено',
   bad_color: 'Неизвестный цвет',
   same_color: 'У карты уже этот цвет',
   bad_digit: 'Цифра должна быть 0–9',
@@ -90,7 +96,7 @@ export async function refresh(reload = true) {
   await Promise.all([renderRecent(), reload && loadAchievements()]);
 }
 
-import { headerRates } from './rates.js?v=202612301254';
+import { headerRates } from './rates.js?v=202612301321';
 
 export async function boot() {
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
