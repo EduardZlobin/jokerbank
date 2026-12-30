@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Курсы валют — JokerBank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=202612300046"><link rel="stylesheet" href="css/modals.css?v=202612300046"><link rel="stylesheet" href="css/rates.css?v=202612300046">
+</head><body>
+<header class="top"><a class="logo" href="./">Joker<span>Bank</span></a><div class="rates"></div><div id="user"></div></header>
+<main>
+  <h2>Курсы валют</h2>
+  <p id="rates-status" class="empty" role="status">Загрузка…</p>
+  <div id="rates-app" hidden>
+    <section class="panel" id="pair">
+      <div class="converter">
+        <div aria-live="polite">
+          <div class="rate-small" id="rate-small"></div>
+          <div class="rate-big" id="rate-big"></div>
+          <div class="note" id="rate-back"></div>
+        </div>
+        <div class="fields">
+          <div class="field"><input id="amount-from" inputmode="decimal" value="1" autocomplete="off" aria-label="Сумма, которую меняем"><select id="cur-from" aria-label="Из какой валюты"></select></div>
+          <button class="btn alt" id="swap" aria-label="Поменять валюты местами" title="Поменять местами">⇅</button>
+          <div class="field"><input id="amount-to" inputmode="decimal" autocomplete="off" aria-label="Сумма, которую получим"><select id="cur-to" aria-label="В какую валюту"></select></div>
+          <p class="note">Без комиссии. При переводе между картами в разных валютах банк берёт 4%.</p>
+        </div>
+      </div>
+      <div class="chart-head"><h3 id="chart-title"></h3><div class="periods" id="periods" role="group" aria-label="Период"></div></div>
+      <div class="chart" id="chart"></div>
+      <dl class="stats" id="stats"></dl>
+      <details><summary>Курс по дням</summary><div class="scroll"><table><thead><tr><th>День</th><th>Курс</th></tr></thead><tbody id="days"></tbody></table></div></details>
+    </section>
+    <h2 class="cards-title">Графики каждой валюты</h2>
+    <p class="note" id="cards-note"></p>
+    <div class="currency-cards" id="currency-cards"></div>
+  </div>
+</main>
+<footer>JokerBank — вымышленный пародийный банк. Здесь нет реальных денег. Не вводите данные реальных карт и PIN.</footer>
+<script type="module">import {initRates} from './js/rates.js?v=202612300046'; initRates();</script>
+</body></html>
