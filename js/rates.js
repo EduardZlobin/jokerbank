@@ -1,6 +1,6 @@
-import { sb, CUR } from './supabase.js?v=202612300127';
-import { profile, signIn, signOut } from './auth.js?v=202612300127';
-import { $, esc } from './ui.js?v=202612300127';
+import { sb, CUR } from './supabase.js?v=202612301242';
+import { profile, signIn, signOut } from './auth.js?v=202612301242';
+import { $, esc } from './ui.js?v=202612301242';
 
 // В базе у каждой валюты условное число (100 = доллар в первый день). Людям его не показываем:
 // курс пары — это отношение двух таких чисел, так же считает и сам банк при переводах.
@@ -213,8 +213,8 @@ function setPair(f, t) {
 async function initUser() {
   const p = await profile();
   $('#user').innerHTML = `<div class="me">${p?.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : ''}
-    ${p ? `<span>${esc(p.username)}</span><a class="btn alt nav" href="./">Кабинет</a><a class="btn alt nav" href="shop.html">Магазин</a><button class="link" id="logout">Выйти</button>`
-        : '<a class="btn alt nav" href="./">Главная</a><button class="btn nav" id="login">Войти</button>'}</div>`;
+    ${p ? `<span>${esc(p.username)}</span><button class="link" id="logout">Выйти</button>`
+        : '<button class="btn nav" id="login">Войти</button>'}</div>`;
   if (p) $('#logout').onclick = signOut; else $('#login').onclick = signIn;
 }
 

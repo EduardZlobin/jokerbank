@@ -1,12 +1,16 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JokerBank — пародийный банк</title>
-<link rel="stylesheet" href="css/achievements.css?v=202612300127">
+<link rel="stylesheet" href="css/achievements.css?v=202612301242">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=202612300127"><link rel="stylesheet" href="css/cards.css?v=202612300127"><link rel="stylesheet" href="css/modals.css?v=202612300127">
+<link rel="stylesheet" href="css/base.css?v=202612301242"><link rel="stylesheet" href="css/cards.css?v=202612301242"><link rel="stylesheet" href="css/modals.css?v=202612301242">
+<link rel="stylesheet" href="css/classic.css?v=202612301242">
 </head><body>
-<header class="top"><a class="logo" href="./">Joker<span>Bank</span></a><div id="rates" class="rates"></div><div id="user"></div></header>
+<header class="top">
+  <a class="logo" href="./"><span class="logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#ffd6ff" stop-opacity=".9"/></linearGradient></defs><path d="M32 6c11 0 20 9 20 20s-9 20-20 20S12 37 12 26 21 6 32 6z" fill="rgba(0,0,0,.12)"/><path d="M20 26c1-4 5-7 12-7s11 3 12 7c-3 2-9 5-12 5s-9-3-12-5z" fill="url(#g1)"/><circle cx="24" cy="22" r="3" fill="#061019"/><circle cx="40" cy="22" r="3" fill="#061019"/></svg></span><span class="logo-text">JokerBank<small>Храните деньги в сберегательном Джокере</small></span></a>
+  <nav class="site-nav" aria-label="Разделы"><a href="./" aria-current="page">Карты</a><a href="shop.html">Магазин</a><a href="rates.html">Курсы</a></nav>
+  <div id="rates" class="rates"></div><div id="user"></div></header>
 <main>
   <section id="guest" class="hero" hidden>
     <h1>Деньги, которых нет. Банк, который есть.</h1>
@@ -14,10 +18,9 @@
     <button class="btn" id="login">Войти через Discord</button>
   </section>
   <section id="cabinet" hidden>
-    <div class="level" id="level">Уровень карты: <b>Basic</b></div>
     <div class="grid">
-      <section><h2>Ваша карта</h2><div id="card-panel"></div></section>
-      <section><h2>Последние транзакции</h2><ul id="recent" class="tx"></ul><button class="link" id="btn-history">Вся история карты</button></section>
+      <section class="card-section"><div class="card-section-head"><h2>Ваша карта</h2><div class="level" id="level">Уровень карты: <b>Basic</b></div></div><div id="card-panel"></div></section>
+      <section class="tx-section"><h2>Последние транзакции</h2><ul id="recent" class="tx"></ul><button class="link" id="btn-history">Вся история карты</button></section>
     </div>
     <section id="achievements" hidden>
       <div class="ach-head"><h2>Ачивки</h2><span id="ach-count"></span></div>
@@ -39,6 +42,7 @@
   <div id="pay-block" hidden><label>PIN текущей карты (для оплаты)<input name="pay_pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off"></label></div>
   <p class="note">Баланс 0, срок действия 10 лет. Не используйте PIN от настоящих карт.</p>
   <div class="modal-actions"><button type="button" class="btn alt" data-close>Отмена</button><button class="btn">Создать</button></div>
+  <button type="button" class="modal-x" data-close aria-label="Закрыть">×</button>
 </form></dialog>
 
 <dialog id="m-transfer"><form id="f-transfer">
@@ -49,17 +53,20 @@
   <label>PIN карты<input name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required autocomplete="off"></label>
   <p class="note">Одна валюта — комиссия 0%. Разные — 4% с суммы списания, остаток по текущему курсу.</p>
   <div class="modal-actions"><button type="button" class="btn alt" data-close>Отмена</button><button class="btn">Перевести</button></div>
+  <button type="button" class="modal-x" data-close aria-label="Закрыть">×</button>
 </form></dialog>
 
 <dialog id="m-block"><form id="f-block">
   <h2 id="block-title">Заблокировать карту</h2><p class="note" id="block-text"></p>
   <label id="block-pin">PIN карты<input name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off"></label>
   <div class="modal-actions"><button type="button" class="btn alt" data-close>Отмена</button><button class="btn" id="block-ok">Заблокировать</button></div>
+  <button type="button" class="modal-x" data-close aria-label="Закрыть">×</button>
 </form></dialog>
 
 <dialog id="m-receipt"><h2>Чек</h2><div id="receipt-body"></div><div class="modal-actions"><button class="btn alt" data-close>Закрыть</button></div></dialog>
 <dialog id="m-history"><h2>История карты</h2><div class="scroll"><ul id="history" class="tx"></ul></div><div class="modal-actions"><button class="btn alt" data-close>Закрыть</button></div></dialog>
 
 <footer>JokerBank — вымышленный пародийный банк для развлекательного проекта. Здесь нет реальных денег, настоящих банковских реквизитов и фишинга. Не вводите данные реальных карт и PIN.</footer>
-<script type="module">import {boot} from './js/ui.js?v=202612300127'; boot();</script>
+<script type="module" src="./js/backdrop.js?v=202612301242"></script>
+<script type="module">import {boot} from './js/ui.js?v=202612301242'; boot();</script>
 </body></html>
