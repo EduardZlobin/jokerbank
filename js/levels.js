@@ -1,6 +1,6 @@
-import { sb, fmt, fmtBal } from './supabase.js?v=202612301321';
-import { $, esc, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612301321';
-import { selected } from './cards.js?v=202612301321';
+import { sb, fmt, fmtBal } from './supabase.js?v=202612301345';
+import { $, esc, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612301345';
+import { selected } from './cards.js?v=202612301345';
 
 const usd = n => '$' + Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 0 });
 const bar = (title, value, goal, text) => {

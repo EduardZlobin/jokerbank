@@ -1,6 +1,7 @@
-import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301321';
-import { openLevel } from './levels.js?v=202612301321';
-import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612301321';
+import { sb, fmt, fmtBal, CUR } from './supabase.js?v=202612301345';
+import { splitImage } from './variants.js?v=202612301345';
+import { openLevel } from './levels.js?v=202612301345';
+import { esc, $, openModal, closeModal, toast, errText, refresh, once } from './ui.js?v=202612301345';
 
 export let cards = [];
 export let current = null;
@@ -8,7 +9,7 @@ export const selected = () => cards.find(c => c.id === current);
 
 export async function loadCards() {
   const { data, error } = await sb.from('cards')
-    .select('id,number,name,holder_name,currency,brand,color,level,balance,expires_at,number_edit_count,number_edited_positions,cashback_balance,effects,stickers,cvv,blocked,layout').order('created_at');
+    .select('id,number,name,holder_name,currency,brand,color,level,balance,expires_at,number_edit_count,number_edited_positions,cashback_balance,effects,stickers,cvv,blocked,layout,pattern').order('created_at');
   if (error) throw error;
   cards = data;
   if (!cards.find(c => c.id === current)) current = cards[0]?.id ?? null;
@@ -17,9 +18,12 @@ export async function loadCards() {
 const spaced = n => n.replace(/(.{4})(?=.)/g, '$1 ');
 const exp = d => d.slice(5, 7) + '/' + d.slice(2, 4); // из ГГГГ-ММ-ДД, без сдвига часового пояса
 
-// image: эмодзи или путь к картинке (img/stickers/….png)
-export const isImg = v => /^https?:|\.(png|webp|gif|jpe?g|svg)$/i.test(v || '');
-export const stickerFace = v => isImg(v) ? `<img src="${esc(v)}" alt="" draggable="false">` : esc(v || '⭐');
+// image: эмодзи или путь к картинке (img/stickers/….png), после # может стоять вариант улучшения
+export const isImg = v => /^https?:|\.(png|webp|gif|jpe?g|svg)$/i.test(splitImage(v)[0]);
+export const stickerFace = v => {
+  const [src, variant] = splitImage(v), cls = variant ? ` sv sv-${variant}` : '';
+  return isImg(v) ? `<img class="${cls.trim()}" src="${esc(src)}" alt="" draggable="false">` : `<span class="emoji${cls}">${esc(src || '⭐')}</span>`;
+};
 export const stickerStyle = s =>
   `left:${Number(s.x)}%;top:${Number(s.y)}%;transform:translate(-50%,-50%) rotate(${Number(s.rot) || 0}deg) scale(${Number(s.scale) || 1})`;
 const stickerHTML = s => `<div class="sticker${isImg(s.image) ? ' img' : ''}" style="${stickerStyle(s)}">${stickerFace(s.image)}</div>`;
@@ -33,6 +37,8 @@ const secretNum = n => secret(spaced(esc(n)), spaced('•'.repeat(n.length - 4))
 const dots = '••••';
 
 // eye и level включают кнопки: глазик и плашку уровня. В магазине карта без них.
+const patternClass = c => c.pattern && c.pattern !== 'stripes' ? ' p-' + esc(c.pattern) : '';
+
 export function cardHTML(c, { eye = false, level = false } = {}) {
   const fx = (c.effects || []).map(e => 'fx-' + e).join(' ');
   const stickers = (c.stickers || []).map(stickerHTML).join('');
@@ -40,7 +46,7 @@ export function cardHTML(c, { eye = false, level = false } = {}) {
   const name = c.level || 'Basic', lvl = name.toLowerCase();
   // пресет расположения: стили .laid.l-… в cards.css
   const laid = c.layout && c.layout !== 'classic' ? ` laid l-${esc(c.layout)}${c.number.length > 16 ? ' long' : ''}` : '';
-  return `<div class="bank-card c-${esc(c.color)} ${fx}${c.blocked ? ' blocked' : ''}${hidden ? ' masked' : ''}${laid}">
+  return `<div class="bank-card c-${esc(c.color)}${patternClass(c)} ${fx}${c.blocked ? ' blocked' : ''}${hidden ? ' masked' : ''}${laid}">
     <div class="row card-head">
       <div class="card-head-left">
         <strong>${esc(c.name)}</strong>
@@ -62,7 +68,7 @@ export function cardHTML(c, { eye = false, level = false } = {}) {
 
 /* ---------- оборот карты ---------- */
 function backHTML(c) {
-  return `<div class="bank-card card-back c-${esc(c.color)} ${(c.effects || []).includes('neon') ? 'fx-neon' : ''}${c.blocked ? ' blocked' : ''}${hidden ? ' masked' : ''}">
+  return `<div class="bank-card card-back c-${esc(c.color)}${patternClass(c)} ${(c.effects || []).includes('neon') ? 'fx-neon' : ''}${c.blocked ? ' blocked' : ''}${hidden ? ' masked' : ''}">
     <div class="back-stripe"></div>
     <div class="back-sign"><div><i>${esc(c.holder_name)}</i><span>${secretNum(c.number)}</span></div>
       <div class="back-cvv"><small>CVV</small><b>${secret(esc(c.cvv), '•••')}</b></div></div>

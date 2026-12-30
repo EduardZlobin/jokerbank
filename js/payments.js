@@ -1,6 +1,6 @@
-import { sb, fmt, fmtBal } from './supabase.js?v=202612301321';
-import { signIn } from './auth.js?v=202612301321';
-import { esc, errText, once } from './ui.js?v=202612301321';
+import { sb, fmt, fmtBal } from './supabase.js?v=202612301345';
+import { signIn } from './auth.js?v=202612301345';
+import { esc, errText, once } from './ui.js?v=202612301345';
 
 const STATUS = { pending: 'ожидает оплаты', paid: 'оплачен', failed: 'не прошёл', declined: 'отклонён', expired: 'истёк' };
 const reqId = new URLSearchParams(location.search).get('request');
