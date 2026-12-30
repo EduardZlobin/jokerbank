@@ -369,15 +369,24 @@
   .flip .bank-card:hover .sticker.over-text { opacity: .18; }
 }
 
-/* ===== Переворот карты ===== */
-.flip { width: min(100%, 360px); perspective: 1200px; cursor: pointer; border-radius: 18px; transition: transform .25s ease; }
+/* ===== Переворот карты =====
+   Стороны поворачиваются по очереди: сначала уходит одна (0.3 с), потом приходит другая.
+   Общую 3D-сцену (preserve-3d) не использовать: в Firefox эффект «Переливание» её ломает, и оборот пропадает. */
+.flip { width: min(100%, 360px); position: relative; cursor: pointer; border-radius: 18px; transition: transform .25s ease; }
 .flip:hover { transform: translateY(-6px); }
-.flip-inner { position: relative; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.4, .1, .2, 1); }
-.flip.flipped .flip-inner { transform: rotateY(180deg); }
-.flip .bank-card { width: 100%; transform-style: flat; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s .3s, box-shadow .25s ease; }
-.flip .bank-card:hover { transform: none; }
-.flip.flipped .bank-card:not(.card-back), .flip:not(.flipped) .card-back { visibility: hidden; }
-.flip .card-back, .flip .card-back:hover { transform: rotateY(180deg); }
+.flip .bank-card, .flip .bank-card:hover {
+  width: 100%; transform-style: flat; isolation: isolate;
+  transform: perspective(1200px) rotateY(0deg);
+  transition: transform .3s ease-out .3s, visibility 0s .3s;
+}
+.flip.flipped .bank-card:not(.card-back), .flip.flipped .bank-card:not(.card-back):hover {
+  transform: perspective(1200px) rotateY(90deg); visibility: hidden;
+  transition: transform .3s ease-in, visibility 0s .3s;
+}
+.flip:not(.flipped) .card-back, .flip:not(.flipped) .card-back:hover {
+  transform: perspective(1200px) rotateY(-90deg); visibility: hidden;
+  transition: transform .3s ease-in, visibility 0s .3s;
+}
 .flip-hint { padding: 0; font-size: .84rem; }
 
 .flip .card-back {
@@ -408,7 +417,7 @@
 .back-sum dl { display: grid; grid-template-columns: auto auto; margin: 0; }
 .back-sum dt, .back-sum dd { margin: 0; padding: 1.05cqw 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); white-space: nowrap; }
 .back-sum dd { text-align: right; font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .flip, .flip-inner { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .flip, .flip .bank-card, .flip.flipped .bank-card:not(.card-back), .flip:not(.flipped) .card-back { transition: none; } }
 
 /* ===== Глазик ===== */
 .mask { display: none; }

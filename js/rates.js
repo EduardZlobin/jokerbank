@@ -1,6 +1,6 @@
-import { sb, CUR } from './supabase.js?v=202612300117';
-import { profile, signIn, signOut } from './auth.js?v=202612300117';
-import { $, esc } from './ui.js?v=202612300117';
+import { sb, CUR } from './supabase.js?v=202612300127';
+import { profile, signIn, signOut } from './auth.js?v=202612300127';
+import { $, esc } from './ui.js?v=202612300127';
 
 // В базе у каждой валюты условное число (100 = доллар в первый день). Людям его не показываем:
 // курс пары — это отношение двух таких чисел, так же считает и сам банк при переводах.
